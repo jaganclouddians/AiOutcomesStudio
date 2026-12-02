@@ -1,0 +1,1074 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Print2Digital – Azure Architecture</title>
+  <link
+    href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Mono:wght@300;400;500&display=swap"
+    rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #07111F;
+      --surface2: #112240;
+      --border: rgba(0, 120, 212, 0.28);
+      --blue: #0078D4;
+      --cyan: #50E6FF;
+      --green: #54D2A0;
+      --orange: #FFB74D;
+      --purple: #B07FFF;
+      --text: #E6F2FF;
+      --muted: #6B9EC2;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      background: var(--bg);
+      font-family: 'DM Mono', monospace;
+      color: var(--text);
+      min-height: 100vh;
+      padding: 36px 20px 60px;
+    }
+
+    body::before {
+      content: '';
+      position: fixed;
+      inset: 0;
+      background-image:
+        linear-gradient(rgba(0, 120, 212, 0.04) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(0, 120, 212, 0.04) 1px, transparent 1px);
+      background-size: 36px 36px;
+      pointer-events: none;
+    }
+
+    /* ── Header ── */
+    .header {
+      text-align: center;
+      margin-bottom: 48px;
+      animation: fadeDown 0.5s ease both;
+    }
+
+    .badge {
+      display: inline-block;
+      background: rgba(0, 120, 212, 0.12);
+      border: 1px solid rgba(0, 120, 212, 0.35);
+      color: var(--cyan);
+      font-size: 10px;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      padding: 4px 14px;
+      border-radius: 20px;
+      margin-bottom: 14px;
+    }
+
+    .header h1 {
+      font-family: 'Syne', sans-serif;
+      font-size: clamp(26px, 4vw, 44px);
+      font-weight: 800;
+      color: #fff;
+      letter-spacing: -0.02em;
+    }
+
+    .header h1 span {
+      color: var(--cyan);
+    }
+
+    .header p {
+      margin-top: 8px;
+      color: var(--muted);
+      font-size: 12px;
+      letter-spacing: 0.04em;
+    }
+
+    /* ── Outer scroll wrapper ── */
+    .diagram-outer {
+      max-width: 1320px;
+      margin: 0 auto;
+      overflow-x: auto;
+      padding-bottom: 20px;
+    }
+
+    /* ── The full diagram: two rows stacked ── */
+    .diagram {
+      min-width: 1180px;
+      padding: 0 16px;
+    }
+
+    /* ══════════════════════════════
+   ROW 1: the main journey rail
+   7 columns: stop | conn | stop | conn | stop | conn | stop | conn | stop | conn | stop
+   We track each stop's column index for alignment below
+══════════════════════════════ */
+    .rail {
+      display: grid;
+      /* 6 stops + 5 connectors */
+      grid-template-columns:
+        1fr 56px 1fr 56px 1fr 56px 1fr 56px 1fr 56px 1fr;
+      align-items: start;
+    }
+
+    .stop {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+
+    .step-badge {
+      width: 26px;
+      height: 26px;
+      border-radius: 50%;
+      background: var(--blue);
+      color: #fff;
+      font-family: 'Syne', sans-serif;
+      font-size: 11px;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin-bottom: 10px;
+      box-shadow: 0 0 0 4px rgba(0, 120, 212, 0.18);
+      z-index: 2;
+    }
+
+    .node {
+      background: var(--surface2);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 18px 12px 14px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 8px;
+      width: 100%;
+      max-width: 148px;
+      text-align: center;
+      position: relative;
+      transition: transform 0.2s, box-shadow 0.2s, border-color 0.2s;
+      cursor: default;
+      z-index: 2;
+    }
+
+    .node:hover {
+      transform: translateY(-5px);
+      box-shadow: 0 14px 40px rgba(0, 120, 212, 0.22);
+      border-color: var(--blue);
+    }
+
+    .node.glow {
+      border-color: var(--cyan);
+      box-shadow: 0 0 0 1px rgba(80, 230, 255, 0.3);
+    }
+
+    .icon {
+      width: 46px;
+      height: 46px;
+      border-radius: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 22px;
+    }
+
+    .icon-green {
+      background: rgba(84, 210, 160, 0.14);
+    }
+
+    .icon-blue {
+      background: rgba(0, 120, 212, 0.16);
+    }
+
+    .icon-orange {
+      background: rgba(255, 183, 77, 0.14);
+    }
+
+    .icon-purple {
+      background: rgba(176, 127, 255, 0.14);
+    }
+
+    .icon-cyan {
+      background: rgba(80, 230, 255, 0.12);
+    }
+
+    .icon-teal {
+      background: rgba(0, 180, 160, 0.14);
+    }
+
+    .node-title {
+      font-family: 'Syne', sans-serif;
+      font-size: 11.5px;
+      font-weight: 700;
+      color: var(--text);
+      line-height: 1.3;
+    }
+
+    .node-sub {
+      font-size: 9.5px;
+      color: var(--muted);
+      line-height: 1.4;
+    }
+
+    .tag {
+      font-size: 8.5px;
+      letter-spacing: 0.07em;
+      text-transform: uppercase;
+      padding: 2px 8px;
+      border-radius: 8px;
+      font-weight: 500;
+      margin-top: 2px;
+    }
+
+    .tag-user {
+      background: rgba(84, 210, 160, 0.14);
+      color: var(--green);
+    }
+
+    .tag-azure {
+      background: rgba(0, 120, 212, 0.18);
+      color: #69B8FF;
+    }
+
+    .tag-ai {
+      background: rgba(176, 127, 255, 0.14);
+      color: var(--purple);
+    }
+
+    .tag-storage {
+      background: rgba(0, 120, 212, 0.14);
+      color: var(--cyan);
+    }
+
+    .tag-api {
+      background: rgba(80, 230, 255, 0.10);
+      color: var(--cyan);
+    }
+
+    .tag-down {
+      background: rgba(84, 210, 160, 0.10);
+      color: var(--green);
+    }
+
+    /* Horizontal connector */
+    .connector {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding-top: 78px;
+      /* vertically aligns with node centre */
+    }
+
+    .conn-line {
+      width: 100%;
+      height: 2px;
+      background: linear-gradient(90deg, var(--blue), var(--cyan));
+      border-radius: 2px;
+      position: relative;
+      background-size: 200% 100%;
+      animation: flowAnim 2s linear infinite;
+    }
+
+    .conn-line::after {
+      content: '';
+      position: absolute;
+      right: -7px;
+      top: 50%;
+      transform: translateY(-50%);
+      border-left: 8px solid var(--cyan);
+      border-top: 5px solid transparent;
+      border-bottom: 5px solid transparent;
+    }
+
+    .conn-bidir .conn-line::before {
+      content: '';
+      position: absolute;
+      left: -7px;
+      top: 50%;
+      transform: translateY(-50%);
+      border-right: 8px solid var(--blue);
+      border-top: 5px solid transparent;
+      border-bottom: 5px solid transparent;
+    }
+
+    .conn-label {
+      font-size: 8.5px;
+      color: var(--muted);
+      white-space: nowrap;
+      margin-top: 5px;
+      letter-spacing: 0.04em;
+    }
+
+    @keyframes flowAnim {
+      0% {
+        background-position: 0% 50%;
+      }
+
+      100% {
+        background-position: 200% 50%;
+      }
+    }
+
+    /* ══════════════════════════════
+   ROW 2: sub-panels row
+   Same 11-column grid — we place panels under specific stop columns
+══════════════════════════════ */
+    .sub-row {
+      display: grid;
+      grid-template-columns:
+        1fr 56px 1fr 56px 1fr 56px 1fr 56px 1fr 56px 1fr;
+      align-items: start;
+      margin-top: 0;
+    }
+
+    /* A generic panel cell: takes a grid column span */
+    .panel-cell {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+
+    /* Down arrow */
+    .down-arrow {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+      padding: 6px 0;
+    }
+
+    .down-line {
+      width: 2px;
+      height: 32px;
+      background: linear-gradient(180deg, var(--blue), var(--cyan));
+      border-radius: 2px;
+      position: relative;
+    }
+
+    .down-line::after {
+      content: '';
+      position: absolute;
+      bottom: -7px;
+      left: 50%;
+      transform: translateX(-50%);
+      border-top: 8px solid var(--cyan);
+      border-left: 5px solid transparent;
+      border-right: 5px solid transparent;
+    }
+
+    .down-label {
+      font-size: 8.5px;
+      color: var(--muted);
+      letter-spacing: 0.04em;
+      white-space: nowrap;
+    }
+
+    /* Blob storage wrapper */
+    .blob-wrapper {
+      border: 1px dashed rgba(0, 120, 212, 0.3);
+      border-radius: 18px;
+      padding: 16px 14px 14px;
+      position: relative;
+      background: rgba(0, 120, 212, 0.025);
+      width: 100%;
+    }
+
+    .blob-wrapper-label {
+      position: absolute;
+      top: -11px;
+      left: 16px;
+      background: var(--bg);
+      padding: 0 8px;
+      font-size: 9px;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--cyan);
+    }
+
+    .blob-cards {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .blob-card {
+      background: var(--surface2);
+      border: 1px solid rgba(0, 120, 212, 0.2);
+      border-radius: 10px;
+      padding: 9px 12px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      transition: transform 0.2s, box-shadow 0.2s;
+      animation: fadeUp 0.6s ease both;
+    }
+
+    .blob-card:hover {
+      transform: translateY(-3px);
+      box-shadow: 0 8px 24px rgba(0, 120, 212, 0.18);
+    }
+
+    .blob-card .bc-icon {
+      font-size: 18px;
+      flex-shrink: 0;
+    }
+
+    .blob-card .bc-text {}
+
+    .blob-card .bc-title {
+      font-family: 'Syne', sans-serif;
+      font-size: 10.5px;
+      font-weight: 700;
+      color: var(--text);
+    }
+
+    .blob-card .bc-sub {
+      font-size: 9px;
+      color: var(--muted);
+      margin-top: 1px;
+    }
+
+    /* API panel */
+    .api-panel {
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .api-flow {
+      display: flex;
+      align-items: center;
+      gap: 0;
+      width: 100%;
+    }
+
+    .api-node {
+      background: var(--surface2);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 14px 10px 12px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 6px;
+      flex: 1;
+      text-align: center;
+      transition: transform 0.2s, box-shadow 0.2s;
+    }
+
+    .api-node:hover {
+      transform: translateY(-4px);
+      box-shadow: 0 10px 28px rgba(0, 120, 212, 0.2);
+    }
+
+    .api-node .icon {
+      width: 38px;
+      height: 38px;
+      font-size: 18px;
+      border-radius: 10px;
+    }
+
+    .api-node .node-title {
+      font-size: 10.5px;
+    }
+
+    .api-node .node-sub {
+      font-size: 9px;
+    }
+
+    .api-connector {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      width: 44px;
+      flex-shrink: 0;
+    }
+
+    .api-conn-line {
+      width: 100%;
+      height: 2px;
+      background: linear-gradient(90deg, var(--orange), var(--cyan));
+      border-radius: 2px;
+      position: relative;
+      background-size: 200% 100%;
+      animation: flowAnim 2s linear infinite;
+    }
+
+    .api-conn-line::after {
+      content: '';
+      position: absolute;
+      right: -6px;
+      top: 50%;
+      transform: translateY(-50%);
+      border-left: 7px solid var(--cyan);
+      border-top: 4px solid transparent;
+      border-bottom: 4px solid transparent;
+    }
+
+    .api-conn-line.green-flow {
+      background: linear-gradient(90deg, var(--cyan), var(--green));
+    }
+
+    .api-conn-line.green-flow::after {
+      border-left-color: var(--green);
+    }
+
+    .api-conn-label {
+      font-size: 8px;
+      color: var(--muted);
+      margin-top: 4px;
+      white-space: nowrap;
+    }
+
+    .api-note {
+      font-size: 9px;
+      color: var(--muted);
+      text-align: center;
+      letter-spacing: 0.03em;
+      line-height: 1.4;
+    }
+
+    /* Section header */
+    .section-label {
+      font-size: 9.5px;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--muted);
+      text-align: center;
+      margin-bottom: 16px;
+      margin-top: 40px;
+    }
+
+    /* Legend */
+    .legend {
+      display: flex;
+      gap: 20px;
+      justify-content: center;
+      flex-wrap: wrap;
+      margin-top: 48px;
+      padding-top: 20px;
+      border-top: 1px solid var(--border);
+      max-width: 1320px;
+      margin-left: auto;
+      margin-right: auto;
+    }
+
+    .legend-item {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 10.5px;
+      color: var(--muted);
+    }
+
+    .leg-line {
+      width: 28px;
+      height: 2px;
+      border-radius: 2px;
+      background: linear-gradient(90deg, var(--blue), var(--cyan));
+    }
+
+    .leg-dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+    }
+
+    /* Info cards */
+    .info-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 12px;
+      max-width: 1320px;
+      margin: 32px auto 0;
+      padding: 0 16px;
+    }
+
+    .info-card {
+      background: var(--surface2);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px 16px;
+      animation: fadeUp 0.6s ease both;
+    }
+
+    .info-card h3 {
+      font-family: 'Syne', sans-serif;
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--cyan);
+      text-transform: uppercase;
+      letter-spacing: 0.07em;
+      margin-bottom: 8px;
+    }
+
+    .info-card li {
+      list-style: none;
+      font-size: 10.5px;
+      color: var(--muted);
+      display: flex;
+      gap: 6px;
+      align-items: flex-start;
+      margin-bottom: 4px;
+      line-height: 1.4;
+    }
+
+    .info-card li::before {
+      content: '→';
+      color: var(--blue);
+      flex-shrink: 0;
+    }
+
+    /* Tooltip */
+    .node[data-tip]:hover::after,
+    .api-node[data-tip]:hover::after {
+      content: attr(data-tip);
+      position: absolute;
+      bottom: calc(100% + 10px);
+      left: 50%;
+      transform: translateX(-50%);
+      background: #1a3050;
+      border: 1px solid var(--border);
+      color: var(--text);
+      font-size: 10px;
+      padding: 6px 10px;
+      border-radius: 8px;
+      white-space: nowrap;
+      z-index: 200;
+      pointer-events: none;
+      box-shadow: 0 4px 16px rgba(0, 0, 0, 0.5);
+    }
+
+    .api-node {
+      position: relative;
+    }
+
+    @keyframes fadeDown {
+      from {
+        opacity: 0;
+        transform: translateY(-14px);
+      }
+
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    @keyframes fadeUp {
+      from {
+        opacity: 0;
+        transform: translateY(14px);
+      }
+
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    .node {
+      animation: fadeUp 0.5s ease both;
+    }
+
+    /* ── Close Prototype Button (shown when opened standalone) ── */
+    .close-prototype-wrap {
+      position: fixed;
+      top: 16px;
+      right: 20px;
+      z-index: 1000;
+    }
+
+    .close-prototype-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 9px 18px;
+      background: linear-gradient(135deg, #FF6633, #E82A68);
+      color: #FFFFFF;
+      border: none;
+      border-radius: 8px;
+      font-family: system-ui, -apple-system, 'Segoe UI', sans-serif;
+      font-size: 13.5px;
+      font-weight: 600;
+      cursor: pointer;
+      box-shadow: 0 4px 16px rgba(255, 102, 51, 0.38);
+      transition: transform 0.2s ease, box-shadow 0.2s ease, filter 0.2s ease;
+    }
+
+    .close-prototype-btn:hover {
+      transform: translateY(-1px);
+      box-shadow: 0 6px 20px rgba(255, 102, 51, 0.55);
+      filter: brightness(1.06);
+    }
+
+    @media (max-width: 768px) {
+      body.standalone-mode {
+        padding-top: 68px;
+      }
+
+      .close-prototype-wrap {
+        top: 12px;
+        right: 12px;
+      }
+
+      .close-prototype-btn {
+        padding: 8px 14px;
+        font-size: 12.5px;
+      }
+    }
+  </style>
+</head>
+
+<body>
+
+  <!-- Close Prototype Action -->
+  <div class="close-prototype-wrap" id="close-prototype-wrap">
+    <button type="button" class="close-prototype-btn" onclick="closePrototypePage()">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"
+        stroke-linecap="round" stroke-linejoin="round">
+        <path d="M19 12H5M12 19l-7-7 7-7" />
+      </svg>
+      Close Prototype
+    </button>
+  </div>
+
+  <!-- Header -->
+  <div class="header">
+    <div class="badge">Azure Architecture · End-to-End Journey</div>
+    <h1>Print<span>2</span>Digital Solution</h1>
+    <p>Newspaper PDF → OCR → Extract → Store → JSON API</p>
+    <div style="margin-top: 20px;">
+      <a href="https://mango-water-01775d100.4.azurestaticapps.net/" target="_blank"
+        style="display: inline-flex; align-items: center; gap: 8px; background: rgba(0,120,212,0.18); border: 1px solid rgba(80,230,255,0.45); color: var(--cyan); text-decoration: none; padding: 10px 24px; border-radius: 30px; font-family: 'Syne', sans-serif; font-size: 13px; font-weight: 700; letter-spacing: 0.05em; transition: all 0.25s ease; box-shadow: 0 0 16px rgba(0,120,212,0.25); text-transform: uppercase; cursor: pointer;"
+        onmouseover="this.style.background='var(--blue)';this.style.color='#fff';this.style.borderColor='var(--cyan)';this.style.boxShadow='0 0 24px rgba(80,230,255,0.6)';"
+        onmouseout="this.style.background='rgba(0,120,212,0.18)';this.style.color='var(--cyan)';this.style.borderColor='rgba(80,230,255,0.45)';this.style.boxShadow='0 0 16px rgba(0,120,212,0.25)';">
+        🌐 Check our place ↗
+      </a>
+    </div>
+  </div>
+
+  <div class="section-label">① Upload, OCR &amp; Extraction Journey</div>
+
+  <div class="diagram-outer">
+    <div class="diagram">
+
+      <!-- ════════════════════════════
+       ROW 1 — Main Journey Rail
+       col: 1   2    3   4    5   6    7   8    9   10   11
+            S1  C    S2  C    S3  C    S4  C    S5  C    S6
+  ════════════════════════════ -->
+      <div class="rail">
+
+        <!-- Stop 1: End User -->
+        <div class="stop">
+          <div class="step-badge">1</div>
+          <div class="node" data-tip="Uploads newspaper PDF via browser">
+            <div class="icon icon-green">👤</div>
+            <div class="node-title">End User</div>
+            <div class="node-sub">Uploads newspaper PDF</div>
+            <div class="tag tag-user">Client</div>
+          </div>
+        </div>
+
+        <!-- Connector 1→2 -->
+        <div class="connector">
+          <div class="conn-line"></div>
+          <div class="conn-label">HTTPS upload</div>
+        </div>
+
+        <!-- Stop 2: Static Web App -->
+        <div class="stop">
+          <div class="step-badge">2</div>
+          <div class="node glow"
+            data-tip="Hosts the upload UI, OCR viewer, article selection &amp; extraction controls">
+            <div class="icon icon-blue">🌐</div>
+            <div class="node-title">Azure Static Web App</div>
+            <div class="node-sub">Upload UI &amp; Selection Controls</div>
+            <div class="tag tag-azure">Azure</div>
+          </div>
+        </div>
+
+        <!-- Connector 2→3 bidir -->
+        <div class="connector conn-bidir">
+          <div class="conn-line"></div>
+          <div class="conn-label">REST / HTTP</div>
+        </div>
+
+        <!-- Stop 3: Function App (orchestrator) -->
+        <div class="stop">
+          <div class="step-badge">3</div>
+          <div class="node"
+            data-tip="Backend orchestrator — receives uploads, triggers OCR, processes selections, exposes REST API">
+            <div class="icon icon-orange">⚡</div>
+            <div class="node-title">Azure Function App</div>
+            <div class="node-sub">Backend Orchestrator &amp; API Gateway</div>
+            <div class="tag tag-azure">Azure</div>
+          </div>
+        </div>
+
+        <!-- Connector 3→4 -->
+        <div class="connector">
+          <div class="conn-line" style="background:linear-gradient(90deg,var(--orange),var(--purple));"></div>
+          <div class="conn-label">Submit PDF</div>
+        </div>
+
+        <!-- Stop 4: Document Intelligence -->
+        <div class="stop">
+          <div class="step-badge">4</div>
+          <div class="node" data-tip="OCR on the newspaper PDF — extracts text, layout &amp; structure">
+            <div class="icon icon-purple">🤖</div>
+            <div class="node-title">Azure Document Intelligence</div>
+            <div class="node-sub">OCR — Read API</div>
+            <div class="tag tag-ai">AI Service</div>
+          </div>
+        </div>
+
+        <!-- Connector 4→5 bidir -->
+        <div class="connector conn-bidir">
+          <div class="conn-line" style="background:linear-gradient(90deg,var(--purple),var(--cyan));"></div>
+          <div class="conn-label">OCR result JSON</div>
+        </div>
+
+        <!-- Stop 5: Selection & Extraction -->
+        <div class="stop">
+          <div class="step-badge">5</div>
+          <div class="node" data-tip="User reviews OCR output and selects articles / sections to extract">
+            <div class="icon icon-cyan">🗂️</div>
+            <div class="node-title">Selection &amp; Extraction</div>
+            <div class="node-sub">User picks articles &amp; sections on UI</div>
+            <div class="tag tag-azure">Static Web App</div>
+          </div>
+        </div>
+
+        <!-- Connector 5→6 -->
+        <div class="connector">
+          <div class="conn-line" style="background:linear-gradient(90deg,var(--cyan),var(--orange));"></div>
+          <div class="conn-label">Save request</div>
+        </div>
+
+        <!-- Stop 6: Function App (writer) -->
+        <div class="stop">
+          <div class="step-badge">6</div>
+          <div class="node" data-tip="Structures extracted content and writes all artifacts to Blob Storage">
+            <div class="icon icon-orange">⚡</div>
+            <div class="node-title">Azure Function App</div>
+            <div class="node-sub">Extraction Processor &amp; Storage Writer</div>
+            <div class="tag tag-azure">Azure</div>
+          </div>
+        </div>
+
+      </div><!-- end .rail -->
+
+
+      <!-- ════════════════════════════
+       ROW 2 — Sub-panels, aligned to stops
+       col: 1   2    3   4    5   6    7   8    9   10   11
+            -   -   API  -    -   -    -   -   BLOB  -    -
+       Stop 3 = col 5, Stop 5 = col 9
+  ════════════════════════════ -->
+      <div class="sub-row">
+
+        <!-- col 1: empty (under Stop 1) -->
+        <div></div>
+        <!-- col 2: connector gap -->
+        <div></div>
+        <!-- col 3: empty (under Stop 2) -->
+        <div></div>
+        <!-- col 4: connector gap -->
+        <div></div>
+
+        <!-- col 5: API panel — under Stop 3 (Azure Function App) -->
+        <div class="panel-cell">
+          <div class="down-arrow">
+            <div class="down-line" style="background:linear-gradient(180deg,var(--orange),var(--cyan));"></div>
+            <div class="down-label">Exposes REST API</div>
+          </div>
+          <div class="api-panel">
+            <div class="api-note" style="margin-bottom:10px;">② JSON API Output to Downstream Consumers</div>
+            <div class="api-flow">
+              <div class="node" style="flex:1;max-width:none;" data-tip="Structured JSON returned to callers via HTTP">
+                <div class="icon icon-cyan">📡</div>
+                <div class="node-title">Public REST API</div>
+                <div class="node-sub">Structured JSON payload</div>
+                <div class="tag tag-api">API</div>
+              </div>
+              <div class="api-connector" style="width:52px;flex-shrink:0;">
+                <div class="api-conn-line green-flow"></div>
+                <div class="api-conn-label">downstream</div>
+              </div>
+              <div class="node" style="flex:1;max-width:none;"
+                data-tip="CMS, analytics, archive or any custom integration">
+                <div class="icon icon-green">🖥️</div>
+                <div class="node-title">Downstream Apps</div>
+                <div class="node-sub">CMS / Analytics / Archive</div>
+                <div class="tag tag-down">Consumer</div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- col 6: connector gap -->
+        <div></div>
+        <!-- col 7: empty (under Stop 4) -->
+        <div></div>
+        <!-- col 8: connector gap -->
+        <div></div>
+
+        <!-- col 9: Blob Storage — under Stop 5 (Selection & Extraction) -->
+        <div class="panel-cell">
+          <div class="down-arrow">
+            <div class="down-line"></div>
+            <div class="down-label">Writes all artifacts to storage</div>
+          </div>
+          <div class="blob-wrapper">
+            <div class="blob-wrapper-label">🗄️ Azure Blob Storage</div>
+            <div class="blob-cards">
+
+              <div class="blob-card">
+                <div class="bc-icon">📄</div>
+                <div class="bc-text">
+                  <div class="bc-title">Original PDF</div>
+                  <div class="bc-sub">Raw newspaper upload · <span class="tag tag-storage"
+                      style="font-size:7.5px;padding:1px 6px;">raw-pdf</span></div>
+                </div>
+              </div>
+
+              <div class="blob-card">
+                <div class="bc-icon">📝</div>
+                <div class="bc-text">
+                  <div class="bc-title">OCR Output</div>
+                  <div class="bc-sub">Document Intelligence JSON · <span class="tag tag-storage"
+                      style="font-size:7.5px;padding:1px 6px;">ocr-output</span></div>
+                </div>
+              </div>
+
+              <div class="blob-card">
+                <div class="bc-icon">✂️</div>
+                <div class="bc-text">
+                  <div class="bc-title">Extracted Content</div>
+                  <div class="bc-sub">Structured articles JSON · <span class="tag tag-storage"
+                      style="font-size:7.5px;padding:1px 6px;">extractions</span></div>
+                </div>
+              </div>
+
+            </div>
+          </div>
+        </div>
+
+        <!-- col 10: connector gap -->
+        <div></div>
+        <!-- col 11: empty (under Stop 6) -->
+        <div></div>
+
+      </div><!-- end .sub-row -->
+
+    </div><!-- end .diagram -->
+  </div><!-- end .diagram-outer -->
+
+
+  <!-- Legend -->
+  <div style="max-width:1320px;margin:0 auto;padding:0 16px;">
+    <div class="legend">
+      <div class="legend-item">
+        <div class="leg-line"></div> Data / Request Flow
+      </div>
+      <div class="legend-item">
+        <div class="leg-dot" style="background:rgba(0,120,212,0.7);"></div> Azure Service
+      </div>
+      <div class="legend-item">
+        <div class="leg-dot" style="background:rgba(176,127,255,0.7);"></div> AI / Cognitive Service
+      </div>
+      <div class="legend-item">
+        <div class="leg-dot" style="background:rgba(84,210,160,0.7);"></div> External / Consumer
+      </div>
+    </div>
+  </div>
+
+  <!-- Info cards -->
+  <div class="info-grid">
+    <div class="info-card">
+      <h3>⚡ Azure Function App</h3>
+      <ul>
+        <li>Single Function App — orchestrator, processor &amp; API gateway</li>
+        <li>Triggered by PDF upload from Static Web App</li>
+        <li>Calls Document Intelligence for OCR</li>
+        <li>Processes user selections &amp; extracts articles</li>
+        <li>Writes PDF, OCR JSON &amp; extraction JSON to Blob</li>
+        <li>Exposes REST API returning structured JSON</li>
+      </ul>
+    </div>
+    <div class="info-card">
+      <h3>🌐 Static Web App</h3>
+      <ul>
+        <li>Hosts PDF upload interface</li>
+        <li>Displays OCR results for user review</li>
+        <li>Article &amp; section selection controls</li>
+        <li>Communicates with Function App via REST</li>
+      </ul>
+    </div>
+    <div class="info-card">
+      <h3>🤖 Document Intelligence</h3>
+      <ul>
+        <li>Azure AI OCR — Read API</li>
+        <li>Handles single page newspaper PDFs per upload</li>
+        <li>Returns text, bounding boxes &amp; structure</li>
+        <li>OCR JSON saved to Blob Storage</li>
+      </ul>
+    </div>
+    <div class="info-card">
+      <h3>🗄️ Blob Storage</h3>
+      <ul>
+        <li>raw-pdf — original uploaded newspaper</li>
+        <li>ocr-output — Document Intelligence result JSON</li>
+        <li>extractions — structured article extraction JSON</li>
+      </ul>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      var isEmbedded = false;
+      try {
+        isEmbedded = window.self !== window.top;
+      } catch (e) {
+        isEmbedded = true;
+      }
+      var wrap = document.getElementById('close-prototype-wrap');
+      if (isEmbedded && wrap) {
+        wrap.style.display = 'none';
+      } else {
+        document.body.classList.add('standalone-mode');
+      }
+    })();
+
+    function closePrototypePage() {
+      try {
+        if (window.self !== window.top && window.parent && typeof window.parent.closePrint2DigitalPrototype === 'function') {
+          window.parent.closePrint2DigitalPrototype();
+          return;
+        }
+      } catch (e) { }
+      window.close();
+      setTimeout(function () {
+        if (document.referrer && document.referrer.indexOf('index.html') !== -1) {
+          window.location.href = document.referrer;
+        } else if (window.history.length > 1) {
+          window.history.back();
+        } else {
+          window.location.href = 'index.html';
+        }
+      }, 120);
+    }
+  </script>
+
+</body>
+
+</html>

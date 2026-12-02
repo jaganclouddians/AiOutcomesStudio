@@ -1,0 +1,5 @@
+components:
+  - name: web
+    role: static
+    path: /
+    rootDirectory: .

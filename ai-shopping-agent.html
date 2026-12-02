@@ -1,0 +1,569 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AI Shopping Agent — Microsoft Copilot Studio POC | Cloudalytix</title>
+  <style>
+    :root {
+      --bg: #070b14;
+      --panel: #0e1422;
+      --panel-alt: #131b2e;
+      --border: rgba(148, 163, 184, 0.16);
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --cyan: #38bdf8;
+      --emerald: #34d399;
+      --amber: #f59e0b;
+      --brand: #00a4ef;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+      background: radial-gradient(circle at top right, #0f1b33 0%, var(--bg) 60%);
+      color: var(--text);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+    header {
+      padding: 14px 24px;
+      border-bottom: 1px solid var(--border);
+      background: rgba(10, 15, 28, 0.9);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    .badge {
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+      background: rgba(0, 164, 239, 0.14);
+      border: 1px solid rgba(0, 164, 239, 0.35);
+      color: #38bdf8;
+    }
+    .subtitle { font-size: 13px; color: var(--muted); }
+    .arch-strip {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      font-size: 12px;
+    }
+    .arch-pill {
+      padding: 5px 10px;
+      border-radius: 8px;
+      background: var(--panel-alt);
+      border: 1px solid var(--border);
+      color: #cbd5e1;
+    }
+    main {
+      flex: 1;
+      display: grid;
+      grid-template-columns: minmax(340px, 1.15fr) minmax(320px, 0.85fr);
+      gap: 16px;
+      padding: 16px 24px 24px;
+      max-width: 1440px;
+      width: 100%;
+      margin: 0 auto;
+    }
+    @media (max-width: 960px) {
+      main { grid-template-columns: 1fr; }
+    }
+    .card {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      min-height: 540px;
+    }
+    .card-header {
+      padding: 14px 18px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      background: rgba(19, 27, 46, 0.7);
+    }
+    .card-header h2 {
+      font-size: 15px;
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .reset-btn {
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 6px 12px;
+      border-radius: 8px;
+      font-size: 12px;
+      cursor: pointer;
+    }
+    .reset-btn:hover { background: rgba(255, 255, 255, 0.12); }
+
+    /* Chat area */
+    .chat-log {
+      flex: 1;
+      padding: 18px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      max-height: 480px;
+    }
+    .msg {
+      max-width: 85%;
+      padding: 12px 14px;
+      border-radius: 12px;
+      font-size: 13.5px;
+      line-height: 1.55;
+      white-space: pre-line;
+    }
+    .msg.agent {
+      align-self: flex-start;
+      background: #172036;
+      border: 1px solid rgba(56, 189, 248, 0.28);
+      color: #f1f5f9;
+    }
+    .msg.user {
+      align-self: flex-end;
+      background: #1e293b;
+      border: 1px solid rgba(148, 163, 184, 0.28);
+      color: #ffffff;
+    }
+    .msg ul { margin: 6px 0 6px 18px; }
+    .msg-meta {
+      font-size: 11px;
+      color: var(--muted);
+      margin-top: 6px;
+    }
+    .quick-prompts {
+      padding: 10px 18px;
+      border-top: 1px solid var(--border);
+      background: rgba(15, 23, 42, 0.65);
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      align-items: center;
+    }
+    .quick-label { font-size: 11px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.05em; }
+    .prompt-chip {
+      padding: 5px 10px;
+      border-radius: 999px;
+      background: rgba(56, 189, 248, 0.1);
+      border: 1px solid rgba(56, 189, 248, 0.3);
+      color: #7dd3fc;
+      font-size: 12px;
+      cursor: pointer;
+    }
+    .prompt-chip:hover { background: rgba(56, 189, 248, 0.22); }
+    .chat-input-bar {
+      display: flex;
+      gap: 10px;
+      padding: 14px 18px;
+      border-top: 1px solid var(--border);
+      background: #0b1120;
+    }
+    .chat-input-bar input {
+      flex: 1;
+      background: #161f33;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 14px;
+      color: #fff;
+      font-size: 13.5px;
+      outline: none;
+    }
+    .chat-input-bar input:focus { border-color: var(--cyan); }
+    .send-btn {
+      background: linear-gradient(135deg, #0ea5e9, #2563eb);
+      border: none;
+      color: #fff;
+      padding: 0 18px;
+      border-radius: 10px;
+      font-weight: 600;
+      font-size: 13px;
+      cursor: pointer;
+    }
+
+    /* Right inspector */
+    .inspector-body {
+      padding: 16px 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+      overflow-y: auto;
+      max-height: 600px;
+    }
+    .section-title {
+      font-size: 12px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--muted);
+      margin-bottom: 8px;
+    }
+    .flows-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 8px;
+    }
+    .flow-box {
+      padding: 10px 12px;
+      border-radius: 10px;
+      background: var(--panel-alt);
+      border: 1px solid var(--border);
+      transition: all 0.25s ease;
+    }
+    .flow-box.active {
+      border-color: var(--amber);
+      background: rgba(245, 158, 11, 0.12);
+      box-shadow: 0 0 18px rgba(245, 158, 11, 0.18);
+    }
+    .flow-name { font-size: 13px; font-weight: 600; color: #f8fafc; }
+    .flow-desc { font-size: 11.5px; color: var(--muted); margin-top: 2px; }
+
+    .sp-tabs {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+      margin-bottom: 10px;
+    }
+    .sp-tab {
+      padding: 5px 10px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--panel-alt);
+      color: var(--muted);
+      font-size: 12px;
+      cursor: pointer;
+    }
+    .sp-tab.active {
+      background: rgba(52, 211, 153, 0.14);
+      border-color: rgba(52, 211, 153, 0.4);
+      color: var(--emerald);
+      font-weight: 600;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 12px;
+    }
+    th, td {
+      text-align: left;
+      padding: 8px 10px;
+      border-bottom: 1px solid var(--border);
+    }
+    th { color: var(--muted); font-weight: 600; font-size: 11px; text-transform: uppercase; }
+    .pill-stock {
+      padding: 2px 7px;
+      border-radius: 999px;
+      font-size: 11px;
+      background: rgba(52, 211, 153, 0.14);
+      color: var(--emerald);
+    }
+    .grounded-note {
+      font-size: 12px;
+      color: #a7f3d0;
+      background: rgba(16, 185, 129, 0.1);
+      border: 1px solid rgba(16, 185, 129, 0.25);
+      padding: 10px 12px;
+      border-radius: 10px;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="brand">
+      <span class="badge">Copilot Studio POC</span>
+      <div>
+        <div style="font-weight:700; font-size:16px;">AI Shopping Agent — Conversational Grocery &amp; Order Automation</div>
+        <div class="subtitle">Built with Microsoft Copilot Studio, Power Automate (4 Flows) &amp; SharePoint Lists</div>
+      </div>
+    </div>
+    <div class="arch-strip">
+      <span class="arch-pill">1. Customer Chat</span>
+      <span class="arch-pill">2. Copilot Studio Agent</span>
+      <span class="arch-pill">3. Power Automate Tools</span>
+      <span class="arch-pill">4. SharePoint Lists</span>
+    </div>
+  </header>
+
+  <main>
+    <!-- Left: Copilot Studio Conversational Chat -->
+    <section class="card">
+      <div class="card-header">
+        <h2><span>🤖</span> AI Shopping Agent (Copilot Studio)</h2>
+        <button type="button" class="reset-btn" onclick="resetDemo()">Reset Session</button>
+      </div>
+      <div id="chat-log" class="chat-log"></div>
+      <div class="quick-prompts">
+        <span class="quick-label">Try Demo Steps:</span>
+        <button type="button" class="prompt-chip" onclick="sendPreset('i want 1 kg of apple and 1 packet of milk')">1 kg apple &amp; 1 milk</button>
+        <button type="button" class="prompt-chip" onclick="sendPreset('full cream milk')">Full Cream Milk</button>
+        <button type="button" class="prompt-chip" onclick="sendPreset('view cart')">View Cart</button>
+        <button type="button" class="prompt-chip" onclick="sendPreset('yes confirm')">Yes, Confirm Order</button>
+        <button type="button" class="prompt-chip" onclick="sendPreset('add 1 loaf of bread and eggs')">Add Bread &amp; Eggs</button>
+      </div>
+      <form class="chat-input-bar" onsubmit="handleSubmit(event)">
+        <input id="chat-input" type="text" placeholder="Ask a question or describe what you need (e.g. i want 1 kg of apple and 1 packet of milk)..." autocomplete="off" />
+        <button type="submit" class="send-btn">Send &rarr;</button>
+      </form>
+    </section>
+
+    <!-- Right: Power Automate Flows & SharePoint Lists -->
+    <section class="card">
+      <div class="card-header">
+        <h2><span>⚡</span> Live Power Automate &amp; SharePoint Execution</h2>
+        <span id="subtotal-badge" style="font-size:12px; color:#34d399; font-weight:600;">Cart Subtotal: ₹0</span>
+      </div>
+      <div class="inspector-body">
+        <div>
+          <div class="section-title">Power Automate Flows (Agent Tools)</div>
+          <div class="flows-grid">
+            <div class="flow-box" id="flow-search">
+              <div class="flow-name">1. Search Products</div>
+              <div class="flow-desc">Queries SharePoint Products for price &amp; stock</div>
+            </div>
+            <div class="flow-box" id="flow-manage">
+              <div class="flow-name">2. Manage Cart</div>
+              <div class="flow-desc">Adds items or updates quantities in Cart Items</div>
+            </div>
+            <div class="flow-box" id="flow-view">
+              <div class="flow-name">3. View Cart</div>
+              <div class="flow-desc">Computes line totals and demo cart subtotal</div>
+            </div>
+            <div class="flow-box" id="flow-checkout">
+              <div class="flow-name">4. Checkout Order</div>
+              <div class="flow-desc">Creates confirmed order only after user approval</div>
+            </div>
+          </div>
+        </div>
+
+        <div>
+          <div class="section-title">SharePoint Lists (Live Data Store)</div>
+          <div class="sp-tabs">
+            <button type="button" class="sp-tab active" onclick="switchSpTab('products', this)">Products</button>
+            <button type="button" class="sp-tab" onclick="switchSpTab('cartItems', this)">Cart Items</button>
+            <button type="button" class="sp-tab" onclick="switchSpTab('carts', this)">Carts</button>
+            <button type="button" class="sp-tab" onclick="switchSpTab('orders', this)">Orders</button>
+          </div>
+          <div id="sp-table-container"></div>
+        </div>
+
+        <div class="grounded-note">
+          <strong>Controlled Execution Guardrail:</strong> Every reply is strictly grounded in SharePoint list records—no invented products, prices, or orders. Checkout runs only after explicit customer confirmation.
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    const products = [
+      { id: 'PRD-01', name: 'Apple', brand: 'Farm Fresh', unit: '1 kg', price: 160, stock: 24, keywords: ['apple', 'apples'] },
+      { id: 'PRD-02', name: 'Full Cream Milk', brand: 'Demo Farms', unit: '500 ml', price: 35, stock: 40, keywords: ['full cream'] },
+      { id: 'PRD-03', name: 'Toned Milk', brand: 'Demo Farms', unit: '500 ml', price: 30, stock: 32, keywords: ['toned'] },
+      { id: 'PRD-04', name: 'Whole Wheat Bread', brand: 'Daily Bake', unit: '400 g', price: 45, stock: 18, keywords: ['bread'] },
+      { id: 'PRD-05', name: 'Farm Eggs', brand: 'Demo Farms', unit: '6 pcs', price: 55, stock: 30, keywords: ['egg', 'eggs'] }
+    ];
+
+    let cartId = 'CRT-1001';
+    let cartItems = [];
+    let orders = [];
+    let pendingAppleQty = 0;
+    let awaitingMilkChoice = false;
+    let activeSpTab = 'products';
+
+    function highlightFlow(ids) {
+      document.querySelectorAll('.flow-box').forEach(el => el.classList.remove('active'));
+      ids.forEach(id => {
+        const el = document.getElementById(id);
+        if (el) el.classList.add('active');
+      });
+    }
+
+    function appendMsg(role, text, meta = '') {
+      const log = document.getElementById('chat-log');
+      const div = document.createElement('div');
+      div.className = `msg ${role}`;
+      div.textContent = text;
+      if (meta) {
+        const m = document.createElement('div');
+        m.className = 'msg-meta';
+        m.textContent = meta;
+        div.appendChild(m);
+      }
+      log.appendChild(div);
+      log.scrollTop = log.scrollHeight;
+    }
+
+    function getSubtotal() {
+      return cartItems.reduce((sum, item) => sum + item.price * item.qty, 0);
+    }
+
+    function addOrIncrementCart(product, qty = 1) {
+      const existing = cartItems.find(i => i.id === product.id);
+      if (existing) {
+        existing.qty += qty;
+      } else {
+        cartItems.push({ ...product, qty });
+      }
+    }
+
+    function formatCartSummary() {
+      if (cartItems.length === 0) return 'Your demo cart is currently empty.';
+      const lines = cartItems.map(i => `• ${i.name} — ${i.brand}, ${i.unit} × ${i.qty} — ₹${i.price * i.qty}`);
+      return `Added to your demo cart:\n${lines.join('\n')}\nSubtotal: ₹${getSubtotal()}.\n\nWould you like to confirm and place this order?`;
+    }
+
+    function renderSpTable() {
+      document.getElementById('subtotal-badge').textContent = `Cart Subtotal: ₹${getSubtotal()}`;
+      const container = document.getElementById('sp-table-container');
+      if (activeSpTab === 'products') {
+        container.innerHTML = `<table><thead><tr><th>Product</th><th>Brand / Unit</th><th>Price</th><th>Status</th></tr></thead><tbody>${
+          products.map(p => `<tr><td>${p.name}</td><td>${p.brand}, ${p.unit}</td><td>₹${p.price}</td><td><span class="pill-stock">In stock (${p.stock})</span></td></tr>`).join('')
+        }</tbody></table>`;
+      } else if (activeSpTab === 'cartItems') {
+        container.innerHTML = cartItems.length === 0
+          ? `<div style="font-size:12px; color:#94a3b8; padding:12px 0;">No items in SharePoint <strong>Cart Items</strong> list yet.</div>`
+          : `<table><thead><tr><th>Item</th><th>Qty</th><th>Unit Price</th><th>Line Total</th></tr></thead><tbody>${
+              cartItems.map(i => `<tr><td>${i.name} (${i.unit})</td><td>${i.qty}</td><td>₹${i.price}</td><td>₹${i.price * i.qty}</td></tr>`).join('')
+            }</tbody></table>`;
+      } else if (activeSpTab === 'carts') {
+        container.innerHTML = `<table><thead><tr><th>Cart ID</th><th>Items</th><th>Subtotal</th><th>State</th></tr></thead><tbody><tr><td>${cartId}</td><td>${cartItems.reduce((s, i) => s + i.qty, 0)}</td><td>₹${getSubtotal()}</td><td>${orders.length > 0 && cartItems.length === 0 ? 'Checked Out' : 'Active'}</td></tr></tbody></table>`;
+      } else if (activeSpTab === 'orders') {
+        container.innerHTML = orders.length === 0
+          ? `<div style="font-size:12px; color:#94a3b8; padding:12px 0;">No orders created yet. Checkout requires explicit confirmation.</div>`
+          : `<table><thead><tr><th>Order ID</th><th>Summary</th><th>Total</th><th>Status</th></tr></thead><tbody>${
+              orders.map(o => `<tr><td>${o.id}</td><td>${o.summary}</td><td>₹${o.total}</td><td><span class="pill-stock">${o.status}</span></td></tr>`).join('')
+            }</tbody></table>`;
+      }
+    }
+
+    function switchSpTab(tab, btn) {
+      activeSpTab = tab;
+      document.querySelectorAll('.sp-tab').forEach(b => b.classList.remove('active'));
+      if (btn) btn.classList.add('active');
+      renderSpTable();
+    }
+
+    function processUserMessage(raw) {
+      const text = raw.trim().toLowerCase();
+      if (!text) return;
+
+      if (awaitingMilkChoice && (text.includes('full cream') || text.includes('toned'))) {
+        const milk = text.includes('full cream') ? products[1] : products[2];
+        if (pendingAppleQty > 0) {
+          addOrIncrementCart(products[0], pendingAppleQty);
+          pendingAppleQty = 0;
+        }
+        addOrIncrementCart(milk, 1);
+        awaitingMilkChoice = false;
+        highlightFlow(['flow-manage', 'flow-view']);
+        activeSpTab = 'cartItems';
+        document.querySelectorAll('.sp-tab').forEach((b, idx) => b.classList.toggle('active', idx === 1));
+        appendMsg('agent', formatCartSummary(), 'Flows: Manage Cart -> View Cart');
+        renderSpTable();
+        return;
+      }
+
+      if ((text.includes('confirm') || text === 'yes') && cartItems.length > 0) {
+        const total = getSubtotal();
+        const orderId = 'ORD-2026' + String(Math.floor(10000000 + Math.random() * 89999999));
+        const itemLines = cartItems.map(i => `• ${i.name} — ${i.brand}, ${i.unit} × ${i.qty} — ₹${i.price * i.qty}`).join('\n');
+        orders.unshift({ id: orderId, summary: cartItems.map(i => `${i.name}×${i.qty}`).join(', '), total, status: 'Confirmed' });
+        cartItems = [];
+        highlightFlow(['flow-checkout']);
+        activeSpTab = 'orders';
+        document.querySelectorAll('.sp-tab').forEach((b, idx) => b.classList.toggle('active', idx === 3));
+        appendMsg('agent', `Demo order confirmed\n${itemLines}\n• Total: ₹${total}\n• Demo Order ID: ${orderId}\n• Status: Confirmed\nThis is a simulated order only; no real payment or delivery has been arranged.`, 'Flow: Checkout Order -> SharePoint Orders');
+        renderSpTable();
+        return;
+      }
+
+      if (text.includes('view cart') || text.includes('show cart') || text.includes('subtotal')) {
+        highlightFlow(['flow-view']);
+        activeSpTab = 'cartItems';
+        document.querySelectorAll('.sp-tab').forEach((b, idx) => b.classList.toggle('active', idx === 1));
+        appendMsg('agent', formatCartSummary(), 'Flow: View Cart');
+        renderSpTable();
+        return;
+      }
+
+      // Parse catalog requests
+      const wantsGenericMilk = text.includes('milk') && !text.includes('full cream') && !text.includes('toned');
+      const wantsApple = text.includes('apple');
+      const matchedDirect = products.filter(p => p.keywords.some(k => text.includes(k)) && !(wantsGenericMilk && p.name.toLowerCase().includes('milk')));
+
+      if (wantsApple && wantsGenericMilk) {
+        pendingAppleQty = 1;
+        awaitingMilkChoice = true;
+        highlightFlow(['flow-search']);
+        appendMsg('agent', `Available items\n• Apple — Farm Fresh, 1 kg, ₹160, in stock.\n• Full Cream Milk — Demo Farms, 500 ml, ₹35, in stock.\n• Toned Milk — Demo Farms, 500 ml, ₹30, in stock.\nWhich milk would you like: Full Cream or Toned?`, 'Flow: Search Products');
+        return;
+      }
+
+      if (wantsGenericMilk) {
+        awaitingMilkChoice = true;
+        highlightFlow(['flow-search']);
+        appendMsg('agent', `Available items\n• Full Cream Milk — Demo Farms, 500 ml, ₹35, in stock.\n• Toned Milk — Demo Farms, 500 ml, ₹30, in stock.\nWhich milk would you like: Full Cream or Toned?`, 'Flow: Search Products');
+        return;
+      }
+
+      if (matchedDirect.length > 0) {
+        matchedDirect.forEach(p => addOrIncrementCart(p, 1));
+        highlightFlow(['flow-search', 'flow-manage', 'flow-view']);
+        activeSpTab = 'cartItems';
+        document.querySelectorAll('.sp-tab').forEach((b, idx) => b.classList.toggle('active', idx === 1));
+        appendMsg('agent', formatCartSummary(), 'Flows: Search Products -> Manage Cart -> View Cart');
+        renderSpTable();
+        return;
+      }
+
+      highlightFlow(['flow-search']);
+      appendMsg('agent', `I can search real items from our SharePoint catalog (Apple, Full Cream Milk, Toned Milk, Whole Wheat Bread, Farm Eggs), manage your cart, calculate your subtotal, and confirm your order. Try typing: "i want 1 kg of apple and 1 packet of milk".`, 'Grounded Copilot Studio Reply');
+    }
+
+    function handleSubmit(e) {
+      e.preventDefault();
+      const input = document.getElementById('chat-input');
+      const val = input.value.trim();
+      if (!val) return;
+      appendMsg('user', val);
+      input.value = '';
+      setTimeout(() => processUserMessage(val), 240);
+    }
+
+    function sendPreset(text) {
+      appendMsg('user', text);
+      setTimeout(() => processUserMessage(text), 220);
+    }
+
+    function resetDemo() {
+      cartItems = [];
+      orders = [];
+      pendingAppleQty = 0;
+      awaitingMilkChoice = false;
+      highlightFlow([]);
+      document.getElementById('chat-log').innerHTML = '';
+      appendMsg('agent', "Hello, I'm AI Shopping Agent.. How can I help?", 'Microsoft Copilot Studio');
+      renderSpTable();
+    }
+
+    resetDemo();
+  </script>
+</body>
+</html>
