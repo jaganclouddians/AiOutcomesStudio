@@ -7156,6 +7156,10 @@
             <h2 class="section-title text-gradient">Featured Case Studies</h2>
             <p class="section-subtitle">Discover how we help global enterprises modernize systems and scale
                 intelligence.</p>
+            <div id="active-industry-filter-bar" style="display: none; align-items: center; justify-content: center; gap: 12px; flex-wrap: wrap; margin-top: 1rem;">
+                <span id="active-industry-filter-label" style="display: inline-flex; align-items: center; gap: 8px; padding: 6px 14px; border-radius: 999px; background: rgba(255, 102, 51, 0.14); border: 1px solid rgba(255, 102, 51, 0.45); color: #FFB088; font-size: 0.88rem; font-weight: 600;"></span>
+                <button type="button" class="filter-reset-btn" style="padding: 6px 14px; height: auto; font-size: 0.82rem;" onclick="if (typeof window.resetAllFilters === 'function') window.resetAllFilters();">Show All Use Cases</button>
+            </div>
         </div>
 
         <div class="content-grid">
@@ -7395,13 +7399,6 @@
                         <a href="#" class="card-link" data-id="aml-fraud-network-command-center"
                             onclick="openCaseStudyModal('aml-fraud-network-command-center'); return false;">View Case
                             Study (Use Case &amp; Solution) &rarr;</a>
-                        <button type="button" class="btn-prototype-trans js-view-video-btn"
-                            data-video-src="Ashiz AML Video.mp4"
-                            data-video-title="AML Fraud &amp; Network Command Center — Executive Demo"
-                            onclick="event.stopPropagation(); event.preventDefault(); openVideoModal('Ashiz AML Video.mp4', 'AML Fraud &amp; Network Command Center — Executive Demo');"
-                            style="background: rgba(56, 189, 248, 0.12); border-color: rgba(56, 189, 248, 0.35); color: #38BDF8;">
-                            ▶ View Video &rarr;
-                        </button>
                     </div>
                 </div>
             </div>
@@ -7423,12 +7420,9 @@
                         <a href="#" class="card-link" data-id="ai-shopping-agent"
                             onclick="openCaseStudyModal('ai-shopping-agent'); return false;">View Case
                             Study (Use Case &amp; Solution) &rarr;</a>
-                        <button type="button" class="btn-prototype-trans js-view-video-btn"
-                            data-video-src="AI Shopping AgentVideo.mp4"
-                            data-video-title="AI Shopping Agent — Conversational Commerce Demo"
-                            onclick="event.stopPropagation(); event.preventDefault(); openVideoModal('AI Shopping AgentVideo.mp4', 'AI Shopping Agent — Conversational Commerce Demo');"
-                            style="background: rgba(56, 189, 248, 0.12); border-color: rgba(56, 189, 248, 0.35); color: #38BDF8;">
-                            ▶ View Video &rarr;
+                        <button type="button" class="btn-prototype-trans"
+                            onclick="event.stopPropagation(); event.preventDefault(); openAiShoppingPrototype();">
+                            ⚡ View Live Prototype &rarr;
                         </button>
                     </div>
                 </div>
@@ -8066,8 +8060,8 @@
             <div class="marquee-row scroll-right">
                 <div class="marquee-track">
                     <!-- Set 1 -->
-                    <div class="industry-capsule-card" data-industry-key="media"
-                        onclick="handleIndustryCapsuleClick('media', this); return false;">
+                    <div class="industry-capsule-card" data-industry-key="telecom"
+                        onclick="handleIndustryCapsuleClick('telecom', this); return false;">
                         <img loading="lazy" src="https://images.unsplash.com/photo-1544197150-b99a580bb7a8?auto=format&fit=crop&q=80&w=300"
                             alt="Telecom" onerror="this.src='assets/images/fb6bfc877c8f7b43ab463f61762e693f.png';">
                         <p>Telecom & Media</p>
@@ -8091,8 +8085,8 @@
                         <p>Energy, Utilities & Oil & Gas</p>
                     </div>
                     <!-- Set 2 -->
-                    <div class="industry-capsule-card" data-industry-key="media"
-                        onclick="handleIndustryCapsuleClick('media', this); return false;">
+                    <div class="industry-capsule-card" data-industry-key="telecom"
+                        onclick="handleIndustryCapsuleClick('telecom', this); return false;">
                         <img loading="lazy" src="https://images.unsplash.com/photo-1544197150-b99a580bb7a8?auto=format&fit=crop&q=80&w=300"
                             alt="Telecom" onerror="this.src='assets/images/fb6bfc877c8f7b43ab463f61762e693f.png';">
                         <p>Telecom & Media</p>
@@ -8116,8 +8110,8 @@
                         <p>Energy, Utilities & Oil & Gas</p>
                     </div>
                     <!-- Set 3 -->
-                    <div class="industry-capsule-card" data-industry-key="media"
-                        onclick="handleIndustryCapsuleClick('media', this); return false;">
+                    <div class="industry-capsule-card" data-industry-key="telecom"
+                        onclick="handleIndustryCapsuleClick('telecom', this); return false;">
                         <img loading="lazy" src="https://images.unsplash.com/photo-1544197150-b99a580bb7a8?auto=format&fit=crop&q=80&w=300"
                             alt="Telecom" onerror="this.src='assets/images/fb6bfc877c8f7b43ab463f61762e693f.png';">
                         <p>Telecom & Media</p>
@@ -8927,8 +8921,8 @@
                 paginationContainer.style.display = 'flex';
                 let html = '';
 
-                // Prev button
-                html += `<button type="button" class="pagination-btn prev-btn" ${currentPage === 1 ? 'disabled aria-disabled="true"' : ''} aria-label="Previous Page">&larr; Prev</button>`;
+                // Previous button
+                html += `<button type="button" class="pagination-btn prev-btn" ${currentPage === 1 ? 'disabled aria-disabled="true"' : ''} aria-label="Previous Page">&larr; Previous</button>`;
 
                 // Numbered page buttons
                 for (let i = 1; i <= totalPages; i++) {
@@ -8967,20 +8961,42 @@
             };
 
             const updateCardVisibility = () => {
-                currentPage = 1;
+                const totalPages = Math.max(1, Math.ceil(currentMatchingItems.length / ITEMS_PER_PAGE));
+                if (currentPage < 1) currentPage = 1;
+                if (currentPage > totalPages) currentPage = totalPages;
+
+                const startIndex = (currentPage - 1) * ITEMS_PER_PAGE;
+                const endIndex = startIndex + ITEMS_PER_PAGE;
 
                 // First hide all cards
                 contentItems.forEach(item => item.classList.remove('show'));
 
-                // Display all matching use cases without pagination
-                currentMatchingItems.forEach(item => item.classList.add('show'));
+                // Display only the matching cards for the current page
+                currentMatchingItems.slice(startIndex, endIndex).forEach(item => item.classList.add('show'));
 
                 const emptyState = document.getElementById('case-studies-empty-state');
                 if (emptyState) {
                     emptyState.style.display = currentMatchingItems.length === 0 ? 'flex' : 'none';
                 }
 
-                renderPagination(1);
+                // Update active industry indicator pill inside Featured Case Studies
+                const filterBar = document.getElementById('active-industry-filter-bar');
+                const filterLabel = document.getElementById('active-industry-filter-label');
+                const selectedInd = industrySelect ? industrySelect.value.trim().toLowerCase() : '';
+                if (filterBar && filterLabel) {
+                    if (selectedInd) {
+                        const capsuleText = document.querySelector(`.industry-capsule-card[data-industry-key="${selectedInd}"] p`)?.textContent?.trim();
+                        const selectText = industrySelect.options[industrySelect.selectedIndex]?.text?.trim();
+                        const displayName = capsuleText || selectText || selectedInd;
+                        const count = currentMatchingItems.length;
+                        filterLabel.textContent = `Showing ${count} Use ${count === 1 ? 'Case' : 'Cases'} in ${displayName}`;
+                        filterBar.style.display = 'flex';
+                    } else {
+                        filterBar.style.display = 'none';
+                    }
+                }
+
+                renderPagination(totalPages);
             };
 
             const goToPage = (pageNumber, scrollUp = false) => {
@@ -9043,7 +9059,8 @@
                     const itemCategories = category.trim().toLowerCase().split(/\s+/).filter(Boolean);
                     const matchesCategory = (activeCategory === 'all' || itemCategories.includes(activeCategory.toLowerCase()));
                     const itemIndustries = industry.trim().toLowerCase().split(/\s+/).filter(Boolean);
-                    const matchesIndustry = (!selectedIndustry || itemIndustries.includes(selectedIndustry));
+                    const matchesTelecomAlias = (selectedIndustry === 'telecom' && itemIndustries.includes('media'));
+                    const matchesIndustry = (!selectedIndustry || itemIndustries.includes(selectedIndustry) || matchesTelecomAlias);
 
                     // Check if selected tech is contained in the data-technology string (space-separated values)
                     const itemTechs = technology.trim().toLowerCase().split(/\s+/).filter(Boolean);
@@ -9350,7 +9367,7 @@
                     title: "TCPL - Commodity Price & Cultivation Intelligence for Staples",
                     prototypeUrl: "TCPL.html",
                     type: "usecase",
-                    headerImage: "images/TCPL logo.jpg",
+                    headerImage: "assets/images/642c0613bc7c621e5c553a6e10e18ea1.png",
                     clientOverview: {
                         company: "TCPL",
                         industry: "FMCG Staples & Agri-Commodities (Sampann Portfolio)",
@@ -9598,7 +9615,7 @@
                     title: "Print2Digital - Newspaper Digitization & Article Extraction",
                     prototypeUrl: "print2digital-architecture.html",
                     type: "usecase",
-                    headerImage: "images/print2digital_usecase.png",
+                    headerImage: "assets/images/de3ce138f366148238c28e76fddfa52f.png",
                     clientOverview: {
                         company: "Global News Publishing & Media Corp",
                         industry: "Media, Publishing & Digital Archiving",
@@ -9778,7 +9795,7 @@
                 "workease-usecase": {
                     title: "WorkEase - HR Attendance & Leave Management Portal Use Case",
                     type: "usecase",
-                    headerImage: "images/workease_usecase.png",
+                    headerImage: "assets/images/Cloudalytix Attendance Dashboard.png",
                     clientOverview: {
                         company: "Cloudalytix Tech Solutions LLP (Clouddians)",
                         industry: "Corporate HR Operations & Workforce Automation",
@@ -10495,7 +10512,7 @@
                 "aml-fraud-network-command-center": {
                     title: "AML Fraud & Network Command Center - Financial Crime & Entity Linkage Analytics",
                     videoSrc: "Ashiz AML Video.mp4",
-                    videoBtnText: "View Video",
+                    hideVideoButton: true,
                     headerImage: "assets/images/aml-fraud-network-command-center.png",
                     clientOverview: {
                         company: "Financial Institutions, Compliance & AML Investigation Teams",
@@ -10552,7 +10569,7 @@
                     prototypeAction: "openAiShoppingPrototype()",
                     prototypeBtnText: "View Live Prototype",
                     videoSrc: "AI Shopping AgentVideo.mp4",
-                    videoBtnText: "View Video",
+                    hideVideoButton: true,
                     headerImage: "assets/images/ai-shopping-agent.jpg",
                     clientOverview: {
                         company: "Retail, Grocery & Conversational Commerce Organizations",
@@ -11507,10 +11524,10 @@
                     : (details.prototypeUrl ? `<a href="${details.prototypeUrl}" target="_blank" class="btn-prototype-trans" style="padding: 10px 24px; white-space: nowrap; ${isMarketplace ? 'background: rgba(99, 102, 241, 0.14); border-color: rgba(99, 102, 241, 0.35); color: #818CF8;' : ''}"><span>${protoIcon}</span> ${protoBtnLabel} &rarr;</a>` : '');
                 const safeVideoSrcAttr = (details.videoSrc || '').replace(/"/g, '&quot;');
                 const safeVideoTitleAttr = (details.title || 'Demo Video').replace(/"/g, '&quot;');
-                const videoActionButtonHtml = details.videoSrc
+                const videoActionButtonHtml = (details.videoSrc && !details.hideVideoButton)
                     ? `<button type="button" data-video-src="${safeVideoSrcAttr}" data-video-title="${safeVideoTitleAttr}" onclick="event.stopPropagation(); event.preventDefault(); openVideoModal('${details.videoSrc}', '${details.title.replace(/'/g, "\\'")}');" class="btn-prototype-trans js-view-video-btn" style="padding: 10px 24px; white-space: nowrap; background: rgba(56, 189, 248, 0.12); border-color: rgba(56, 189, 248, 0.35); color: #38BDF8;"><span>▶</span> ${details.videoBtnText || 'View Video'} &rarr;</button>`
                     : '';
-                const prototypeBannerHtml = (hasProtoAction || details.videoSrc) ? `
+                const prototypeBannerHtml = (hasProtoAction || videoActionButtonHtml) ? `
                 <div style="margin-bottom: 1.75rem; padding: 1.25rem 1.5rem; background: radial-gradient(circle at left, ${isMarketplace ? 'rgba(99,102,241,0.14)' : 'rgba(255,102,51,0.14)'}, rgba(15,23,42,0.9)); border: 1px solid ${isMarketplace ? 'rgba(99,102,241,0.35)' : 'rgba(255,102,51,0.35)'}; border-radius: 16px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 1rem; box-shadow: 0 8px 25px rgba(0,0,0,0.35);">
                     <div style="flex: 1; min-width: 250px;">
                         <div style="color: ${isMarketplace ? '#818CF8' : '#FF6633'}; font-weight: 700; font-size: 0.78rem; text-transform: uppercase; letter-spacing: 1.2px; font-family: var(--font-display); margin-bottom: 2px;">${isMarketplace ? '🛒 MICROSOFT COMMERCIAL MARKETPLACE' : '⚡ INTERACTIVE DEMO & VIDEO WALKTHROUGH'}</div>
