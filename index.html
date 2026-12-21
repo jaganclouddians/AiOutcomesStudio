@@ -5239,10 +5239,303 @@
                 gap: 0.5rem !important;
             }
         }
+
+        /* ── Responsive Top Navigation Bar (Minimal Transparent-to-Frosted) ── */
+        .site-navbar {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            width: 100%;
+            height: 64px;
+            background: linear-gradient(180deg, rgba(11, 15, 25, 0.75) 0%, rgba(11, 15, 25, 0) 100%);
+            z-index: 120;
+            display: flex;
+            align-items: center;
+            transition: background 0.25s ease, box-shadow 0.25s ease, backdrop-filter 0.25s ease;
+        }
+
+        .site-navbar.is-scrolled {
+            background: rgba(11, 15, 25, 0.96);
+            backdrop-filter: blur(18px);
+            -webkit-backdrop-filter: blur(18px);
+            border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.55);
+        }
+
+        .site-navbar-inner {
+            width: 100%;
+            max-width: 1240px;
+            margin: 0 auto;
+            padding: 0 24px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 16px;
+        }
+
+        .site-nav-brand {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            text-decoration: none;
+            min-width: 0;
+            flex-shrink: 1;
+        }
+
+        .site-nav-logo {
+            font-family: var(--font-display);
+            font-size: 1.15rem;
+            font-weight: 700;
+            color: #fff;
+            letter-spacing: -0.02em;
+            white-space: nowrap;
+        }
+
+        .site-nav-logo span {
+            background: var(--gradient-brand);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .site-nav-badge {
+            font-size: 0.64rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.06em;
+            color: #FFB088;
+            background: rgba(255, 102, 51, 0.14);
+            border: 1px solid rgba(255, 102, 51, 0.35);
+            padding: 3px 8px;
+            border-radius: 6px;
+            white-space: nowrap;
+        }
+
+        .site-nav-links {
+            display: flex;
+            align-items: center;
+            gap: 28px;
+        }
+
+        .site-nav-link {
+            position: relative;
+            color: #CBD5E1;
+            text-decoration: none;
+            font-size: 0.92rem;
+            font-weight: 500;
+            padding: 8px 2px;
+            transition: color 0.2s ease;
+            white-space: nowrap;
+        }
+
+        .site-nav-link::after {
+            content: '';
+            position: absolute;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            height: 2px;
+            border-radius: 2px;
+            background: var(--gradient-brand);
+            transform: scaleX(0);
+            transform-origin: center;
+            transition: transform 0.22s ease;
+        }
+
+        .site-nav-link:hover {
+            color: #fff;
+        }
+
+        .site-nav-link:hover::after {
+            transform: scaleX(1);
+        }
+
+        .site-nav-cta {
+            background: var(--gradient-brand);
+            color: #fff;
+            text-decoration: none;
+            font-size: 0.86rem;
+            font-weight: 600;
+            padding: 9px 16px;
+            border-radius: 10px;
+            white-space: nowrap;
+            box-shadow: 0 4px 14px rgba(255, 102, 51, 0.28);
+            transition: transform 0.2s ease, box-shadow 0.2s ease;
+        }
+
+        .site-nav-cta:hover {
+            transform: translateY(-1px);
+            box-shadow: 0 6px 20px rgba(255, 102, 51, 0.42);
+        }
+
+        .site-nav-toggle {
+            display: none;
+            align-items: center;
+            justify-content: center;
+            width: 40px;
+            height: 40px;
+            border-radius: 10px;
+            border: 1px solid rgba(255, 255, 255, 0.14);
+            background: rgba(255, 255, 255, 0.05);
+            color: #fff;
+            cursor: pointer;
+            flex-shrink: 0;
+        }
+
+        .site-nav-toggle:focus {
+            outline: none;
+        }
+
+        .site-nav-toggle:focus-visible {
+            outline: 2px solid rgba(255, 102, 51, 0.6);
+            outline-offset: 2px;
+        }
+
+        .site-mobile-menu {
+            display: none;
+            position: fixed;
+            top: 64px;
+            left: 12px;
+            right: 12px;
+            background: rgba(13, 19, 34, 0.96);
+            backdrop-filter: blur(18px);
+            -webkit-backdrop-filter: blur(18px);
+            border: 1px solid rgba(255, 255, 255, 0.12);
+            border-radius: 16px;
+            padding: 10px;
+            z-index: 119;
+            flex-direction: column;
+            gap: 4px;
+            box-shadow: 0 20px 44px rgba(0, 0, 0, 0.6);
+        }
+
+        .site-mobile-menu.is-open {
+            display: flex;
+        }
+
+        .site-mobile-menu .site-nav-link {
+            padding: 12px 16px;
+            border-radius: 10px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+            font-size: 0.96rem;
+        }
+
+        .site-mobile-menu .site-nav-link::after {
+            display: none;
+        }
+
+        .site-mobile-menu .site-nav-link:hover {
+            background: rgba(255, 102, 51, 0.14);
+        }
+
+        .site-mobile-menu .site-nav-link:last-child {
+            border-bottom: none;
+        }
+
+        @media (max-width: 992px) {
+            .site-navbar-inner {
+                padding: 0 16px;
+            }
+
+            .site-nav-link {
+                padding: 7px 12px;
+                font-size: 0.86rem;
+            }
+
+            .hero {
+                padding-top: 80px !important;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .site-navbar-inner {
+                justify-content: flex-end;
+            }
+
+            .site-nav-links {
+                display: none;
+            }
+
+            .site-nav-toggle {
+                display: inline-flex;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .site-nav-badge {
+                display: none;
+            }
+
+            .site-nav-logo {
+                font-size: 1.02rem;
+            }
+        }
     </style>
 </head>
 
 <body>
+
+    <!-- Top Navigation Bar (Desktop & Mobile Responsive) -->
+    <nav class="site-navbar" id="site-navbar" aria-label="Primary Navigation">
+        <div class="site-navbar-inner">
+            <div class="site-nav-links">
+                <a href="#" class="site-nav-link">Home</a>
+                <a href="#trending-innovation-stream" class="site-nav-link">Trending</a>
+                <a href="#case-studies" class="site-nav-link">Case Studies</a>
+                <a href="#business-impact-dashboard" class="site-nav-link">ROI Dashboard</a>
+                <a href="#industry-case-studies" class="site-nav-link">Industries</a>
+            </div>
+            <button type="button" id="site-nav-toggle" class="site-nav-toggle" aria-label="Toggle navigation menu"
+                aria-expanded="false" aria-controls="site-mobile-menu">
+                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"
+                    stroke-linecap="round" stroke-linejoin="round">
+                    <line x1="3" y1="6" x2="21" y2="6"></line>
+                    <line x1="3" y1="12" x2="21" y2="12"></line>
+                    <line x1="3" y1="18" x2="21" y2="18"></line>
+                </svg>
+            </button>
+        </div>
+    </nav>
+    <div id="site-mobile-menu" class="site-mobile-menu" aria-label="Mobile Navigation">
+        <a href="#" class="site-nav-link">Home</a>
+        <a href="#trending-innovation-stream" class="site-nav-link">Trending</a>
+        <a href="#case-studies" class="site-nav-link">Case Studies</a>
+        <a href="#business-impact-dashboard" class="site-nav-link">ROI Dashboard</a>
+        <a href="#industry-case-studies" class="site-nav-link">Industries</a>
+    </div>
+    <script>
+        (function () {
+            var navbar = document.getElementById('site-navbar');
+            var toggle = document.getElementById('site-nav-toggle');
+            var menu = document.getElementById('site-mobile-menu');
+            if (!toggle || !menu) return;
+            function closeMenu() {
+                menu.classList.remove('is-open');
+                toggle.setAttribute('aria-expanded', 'false');
+            }
+            toggle.addEventListener('click', function () {
+                var open = menu.classList.toggle('is-open');
+                toggle.setAttribute('aria-expanded', String(open));
+            });
+            menu.querySelectorAll('a').forEach(function (link) {
+                link.addEventListener('click', closeMenu);
+            });
+            document.addEventListener('click', function (e) {
+                if (menu.classList.contains('is-open') && !menu.contains(e.target) && !toggle.contains(e.target)) {
+                    closeMenu();
+                }
+            });
+            document.addEventListener('keydown', function (e) {
+                if (e.key === 'Escape') closeMenu();
+            });
+            function onScroll() {
+                if (navbar) navbar.classList.toggle('is-scrolled', (window.scrollY || window.pageYOffset || 0) > 20);
+            }
+            window.addEventListener('scroll', onScroll, { passive: true });
+            onScroll();
+        })();
+    </script>
 
     <!-- 1. Hero Section: Cloudalytix IQ Prism -->
     <header class="hero">
@@ -8330,7 +8623,7 @@
     </section>
 
     <!-- 7. Case Studies By Industry (Reference Marquee Capsule Slider) -->
-    <section class="section marquee-section-container" id="industry-case-studies">
+    <section class="section marquee-section-container" id="industry-case-studies" style="scroll-margin-top: 84px;">
         <div class="container" style="margin-bottom: 2rem;">
             <div class="section-header reveal" style="text-align: center;">
                 <h2 class="section-title">Case Studies By <span
