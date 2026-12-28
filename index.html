@@ -8265,6 +8265,53 @@
                 </div>
             </div>
 
+            <!-- Card 19: AI Meeting Summary Assistant -->
+            <div id="featured-ai-meeting-assistant" class="card content-item" data-category="case-study solution use-case"
+                data-industry="enterprise technology finance" data-technology="azure openai"
+                onclick="openCaseStudyModal('ai-meeting-assistant'); return false;" style="cursor: pointer;">
+                <div class="card-image-container">
+                    <img loading="lazy" src="assets/images/ai-meeting-assistant-cover.jpg"
+                        alt="AI Meeting Summary Assistant — Azure Speech &amp; OpenAI">
+                </div>
+                <div class="card-content-wrapper">
+                    <h3 class="card-title">AI Meeting Summary Assistant — Azure Speech &amp; Structured Outputs</h3>
+                    <p class="card-description">Enterprise meeting intelligence MVP converting audio recordings (MP3/WAV/OGG/FLAC/WEBM)
+                        and pasted transcripts into structured meeting notes. Powered by FastAPI, Azure AI Speech Fast Transcription
+                        (2025-10-15) with speaker diarization, Azure OpenAI Structured Outputs (Pydantic schema) with zero-hallucination
+                        owner/date rules, and Azure Container Apps.</p>
+                    <div style="display: flex; gap: 12px; align-items: center; flex-wrap: wrap; margin-top: 1rem;">
+                        <a href="#" class="card-link" data-id="ai-meeting-assistant"
+                            onclick="openCaseStudyModal('ai-meeting-assistant'); return false;">View Case Study (Use Case &amp; Solution) &rarr;</a>
+                        <a href="ai-meeting-assistant.html" target="_blank"
+                            onclick="event.stopPropagation(); event.preventDefault(); openAiMeetingPrototype();"
+                            class="btn-prototype-trans">⚡ View Prototype &rarr;</a>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Card 20: Enterprise Knowledge Assistant -->
+            <div id="featured-enterprise-knowledge-assistant" class="card content-item" data-category="case-study solution use-case"
+                data-industry="enterprise technology finance" data-technology="azure openai"
+                onclick="openCaseStudyModal('enterprise-knowledge-assistant'); return false;" style="cursor: pointer;">
+                <div class="card-image-container">
+                    <img loading="lazy" src="assets/images/enterprise-knowledge-assistant-cover.jpg"
+                        alt="Enterprise Knowledge Assistant — Microsoft Foundry RAG">
+                </div>
+                <div class="card-content-wrapper">
+                    <h3 class="card-title">Enterprise Knowledge Assistant — Managed RAG with Microsoft Foundry</h3>
+                    <p class="card-description">Preserves institutional know-how when experienced employees exit. Connects SharePoint
+                        (Project docs, SOPs, Meeting notes) and Azure Blob Storage (Reports, PDFs, Approved files) through Foundry IQ
+                        and Azure AI Search hybrid/semantic retrieval for grounded answers with source citations and Entra ID permissions.</p>
+                    <div style="display: flex; gap: 12px; align-items: center; flex-wrap: wrap; margin-top: 1rem;">
+                        <a href="#" class="card-link" data-id="enterprise-knowledge-assistant"
+                            onclick="openCaseStudyModal('enterprise-knowledge-assistant'); return false;">View Case Study (Use Case &amp; Solution) &rarr;</a>
+                        <a href="enterprise-knowledge-assistant.html" target="_blank"
+                            onclick="event.stopPropagation(); event.preventDefault(); openEnterpriseKnowledgePrototype();"
+                            class="btn-prototype-trans">⚡ View Prototype &rarr;</a>
+                    </div>
+                </div>
+            </div>
+
         </div>
 
         <!-- Empty Filter State -->
@@ -12184,6 +12231,105 @@
                         { icon: "🌱", title: "-29% Carbon Footprint", desc: "Optimized maritime hydrodynamic routing saves over 42,000 metric tons of bunker fuel annually." },
                         { icon: "📦", title: "+38% On-Time Precision", desc: "Virtually eliminated downstream warehouse demurrage fees across intermodal distribution hubs." },
                         { icon: "🛰️", title: "Continuous Satellite Radar", desc: "Ingests multi-spectral synthetic aperture radar feeds every 60 seconds." }
+                    ]
+                },
+                "ai-meeting-assistant": {
+                    title: "AI Meeting Summary Assistant — Azure Speech & Structured Outputs",
+                    prototypeAction: "openAiMeetingPrototype()",
+                    prototypeBtnText: "Launch Live Prototype",
+                    headerImage: "assets/images/ai-meeting-assistant-cover.jpg",
+                    clientOverview: {
+                        company: "Enterprise Productivity & Operations",
+                        industry: "IT & Technology Providers • Cross-Enterprise",
+                        timeline: "MVP Reference Architecture",
+                        status: "Production-Ready Blueprint"
+                    },
+                    challenge: "Manual meeting note-taking leads to missed decisions, ambiguous action-item ownership, and unverified deadlines. Teams needed a focused, testable Azure MVP supporting both pasted transcripts and uploaded audio recordings without hallucinating owners or due dates.",
+                    solution: "Built a FastAPI backend integrating Azure AI Speech Fast Transcription (REST API 2025-10-15) with speaker diarization and Azure OpenAI Structured Outputs in Microsoft Foundry using a strict Pydantic MeetingNotes schema, deployed on Azure Container Apps.",
+                    technologies: ["Azure", "Azure AI Speech", "Azure OpenAI", "Microsoft Foundry", "FastAPI", "Pydantic", "Docker", "Azure Container Apps", "Microsoft Entra ID"],
+                    architectureDiagram: `<svg viewBox="0 0 800 130" width="100%" height="130" xmlns="http://www.w3.org/2000/svg">
+                        <rect x="20" y="35" width="150" height="60" rx="10" fill="#1E293B" stroke="#38BDF8" stroke-width="1.5"/>
+                        <text x="95" y="62" fill="#F8FAFC" font-size="11" font-family="Inter" font-weight="700" text-anchor="middle">Audio / Transcript</text>
+                        <text x="95" y="78" fill="#94A3B8" font-size="9" font-family="Inter" text-anchor="middle">MP3, WAV, Paste</text>
+                        <line x1="170" y1="65" x2="220" y2="65" stroke="#FF6633" stroke-width="2"/>
+                        <rect x="220" y="35" width="160" height="60" rx="10" fill="#1E293B" stroke="#FF6633" stroke-width="1.5"/>
+                        <text x="300" y="62" fill="#F8FAFC" font-size="11" font-family="Inter" font-weight="700" text-anchor="middle">Azure AI Speech</text>
+                        <text x="300" y="78" fill="#94A3B8" font-size="9" font-family="Inter" text-anchor="middle">Fast Transcribe + Diarization</text>
+                        <line x1="380" y1="65" x2="430" y2="65" stroke="#FF6633" stroke-width="2"/>
+                        <rect x="430" y="35" width="160" height="60" rx="10" fill="#1E293B" stroke="#E82A68" stroke-width="1.5"/>
+                        <text x="510" y="62" fill="#F8FAFC" font-size="11" font-family="Inter" font-weight="700" text-anchor="middle">Azure OpenAI</text>
+                        <text x="510" y="78" fill="#94A3B8" font-size="9" font-family="Inter" text-anchor="middle">Pydantic Structured Output</text>
+                        <line x1="590" y1="65" x2="640" y2="65" stroke="#10B981" stroke-width="2"/>
+                        <rect x="640" y="35" width="140" height="60" rx="10" fill="#064E3B" stroke="#10B981" stroke-width="1.5"/>
+                        <text x="710" y="62" fill="#FFFFFF" font-size="11" font-family="Inter" font-weight="700" text-anchor="middle">Web UI + JSON</text>
+                        <text x="710" y="78" fill="#A7F3D0" font-size="9" font-family="Inter" text-anchor="middle">Container Apps</text>
+                    </svg>`,
+                    implementationSteps: [
+                        { phase: "Phase 1: Transcript → Structured Meeting Notes", details: "Accept a meeting transcript, send to Azure OpenAI in Microsoft Foundry, extract summaries, decisions, and action items, validate with Pydantic, and prevent invented owners or deadlines." },
+                        { phase: "Phase 2: Azure Speech Fast Transcription", details: "Accept audio recordings (WAV/MP3), connect Azure AI Speech REST API 2025-10-15, enable speaker diarization, and format output with Speaker 0 / Speaker 1 labels." },
+                        { phase: "Phase 3: FastAPI Backend Integration", details: "Build /health, /api/meeting/analyze-transcript, and /api/meeting/analyze-audio endpoints connecting Speech and OpenAI services with strict validation and error handling." },
+                        { phase: "Phase 4: Web Application Development", details: "Create audio upload and transcript paste interfaces, display structured meeting notes, decisions, and action items, and add 'AI generated - please review' warnings." },
+                        { phase: "Phase 5: Containerization & Deployment", details: "Package the Python FastAPI backend with Docker, configure Azure resources, and deploy to Azure Container Apps with Microsoft Entra ID and Azure RBAC." }
+                    ],
+                    businessOutcomes: [
+                        { target: "100%", suffix: " Typed", label: "Pydantic MeetingNotes Schema" },
+                        { target: "0", suffix: " Hallucinations", label: "Strict Owner & Date Rules" },
+                        { target: "5", suffix: " Phases", label: "End-to-End Azure MVP" },
+                        { target: "3", suffix: " Endpoints", label: "FastAPI + Swagger /docs" }
+                    ],
+                    keyBenefits: [
+                        { icon: "⚡", title: "Less Manual Effort", desc: "Converts audio recordings and transcripts into concise summaries, decisions, and action items in seconds." },
+                        { icon: "🎯", title: "Clear Accountability & Zero Hallucinations", desc: "Extracts owners and due dates only when explicitly stated; otherwise marks them Unassigned / Not specified." },
+                        { icon: "🛡️", title: "Reliable, Reviewable Output", desc: "Human-in-the-loop 'AI generated - please review' workflow with Pydantic-validated JSON and Entra ID / RBAC readiness." }
+                    ]
+                },
+                "enterprise-knowledge-assistant": {
+                    title: "Enterprise Knowledge Assistant — Managed RAG with Microsoft Foundry",
+                    prototypeAction: "openEnterpriseKnowledgePrototype()",
+                    prototypeBtnText: "Launch Live Prototype",
+                    headerImage: "assets/images/enterprise-knowledge-assistant-cover.jpg",
+                    clientOverview: {
+                        company: "Enterprise Knowledge & Onboarding",
+                        industry: "IT & Technology Providers • Cross-Enterprise",
+                        timeline: "Managed RAG Reference Architecture",
+                        status: "Production-Ready Blueprint"
+                    },
+                    challenge: "When experienced employees leave, years of project decisions, fixes, and process knowledge remain scattered across folders and records—causing repeated explanations, slow onboarding, and lost productivity for new hires.",
+                    solution: "Implemented a managed RAG architecture using Microsoft Foundry Agent Service and Foundry IQ (Azure AI Search hybrid/semantic retrieval) connected to SharePoint and Azure Blob Storage, delivering grounded answers with source citations and Entra ID permission-aware access.",
+                    technologies: ["Azure", "Microsoft Foundry", "Azure AI Search", "SharePoint", "Azure Blob Storage", "Microsoft Entra ID"],
+                    architectureDiagram: `<svg viewBox="0 0 800 130" width="100%" height="130" xmlns="http://www.w3.org/2000/svg">
+                        <rect x="15" y="35" width="145" height="60" rx="10" fill="#1E293B" stroke="#38BDF8" stroke-width="1.5"/>
+                        <text x="87" y="62" fill="#F8FAFC" font-size="11" font-family="Inter" font-weight="700" text-anchor="middle">Web App + API</text>
+                        <text x="87" y="78" fill="#94A3B8" font-size="9" font-family="Inter" text-anchor="middle">React / Next.js + Node.js</text>
+                        <line x1="160" y1="65" x2="210" y2="65" stroke="#FF6633" stroke-width="2"/>
+                        <rect x="210" y="35" width="170" height="60" rx="10" fill="#1E293B" stroke="#FF6633" stroke-width="1.5"/>
+                        <text x="295" y="62" fill="#F8FAFC" font-size="11" font-family="Inter" font-weight="700" text-anchor="middle">Microsoft Foundry</text>
+                        <text x="295" y="78" fill="#94A3B8" font-size="9" font-family="Inter" text-anchor="middle">Foundry Agent Service</text>
+                        <line x1="380" y1="65" x2="430" y2="65" stroke="#FF6633" stroke-width="2"/>
+                        <rect x="430" y="35" width="165" height="60" rx="10" fill="#1E293B" stroke="#E82A68" stroke-width="1.5"/>
+                        <text x="512" y="62" fill="#F8FAFC" font-size="11" font-family="Inter" font-weight="700" text-anchor="middle">Foundry IQ</text>
+                        <text x="512" y="78" fill="#94A3B8" font-size="9" font-family="Inter" text-anchor="middle">Azure AI Search (Hybrid RAG)</text>
+                        <line x1="595" y1="65" x2="640" y2="65" stroke="#10B981" stroke-width="2"/>
+                        <rect x="640" y="35" width="145" height="60" rx="10" fill="#064E3B" stroke="#10B981" stroke-width="1.5"/>
+                        <text x="712" y="62" fill="#FFFFFF" font-size="11" font-family="Inter" font-weight="700" text-anchor="middle">Enterprise Sources</text>
+                        <text x="712" y="78" fill="#A7F3D0" font-size="9" font-family="Inter" text-anchor="middle">SharePoint + Blob</text>
+                    </svg>`,
+                    implementationSteps: [
+                        { phase: "Phase 1: Connect Approved Knowledge Sources", details: "Index SharePoint (Project docs, SOPs, Meeting notes) and Azure Blob Storage (Reports, PDFs, Approved files) with document refresh governance." },
+                        { phase: "Phase 2: Foundry IQ Hybrid & Semantic Retrieval", details: "Configure Azure AI Search hybrid + semantic ranking so queries retrieve only verified, permission-scoped company records." },
+                        { phase: "Phase 3: Foundry Agent Service & Grounded Citations", details: "Orchestrate natural-language Q&A via Microsoft Foundry Agent Service, returning grounded answers with clickable source links." },
+                        { phase: "Phase 4: Web App, Entra ID & Governance", details: "Deliver React/Next.js + Node.js UI secured with Microsoft Entra ID authentication and permission-aware retrieval." }
+                    ],
+                    businessOutcomes: [
+                        { target: "Faster", suffix: " Onboarding", label: "New Hires Understand History Sooner" },
+                        { target: "100%", suffix: " Grounded", label: "Approved Documents Only" },
+                        { target: "Zero", suffix: " Lost Know-How", label: "Knowledge Continuity on Exit" },
+                        { target: "Traceable", suffix: " Citations", label: "Verified Source Links" }
+                    ],
+                    keyBenefits: [
+                        { icon: "🚀", title: "Faster Onboarding", desc: "New hires understand project history, decisions, and next steps without repeated explanations." },
+                        { icon: "🔐", title: "Knowledge Continuity", desc: "Preserves documented company know-how when experienced employees transition or exit." },
+                        { icon: "🔗", title: "Traceable, Grounded Answers", desc: "Responses include source citations and are strictly limited to available, approved, and documented information." }
                     ]
                 }
             };
@@ -20534,6 +20680,107 @@ body::before {
             }
         }
     </script>
+
+    <!-- AI Meeting Summary Assistant Prototype Overlay -->
+    <div id="aimeeting-prototype-container" class="prototype-overlay-container" style="background:#0b0f19;">
+        <div class="prototype-overlay-bar" style="background:#0b0f19;">
+            <div class="prototype-overlay-meta">
+                <span class="prototype-overlay-badge">Live Prototype</span>
+                <span class="prototype-overlay-title">AI Meeting Summary Assistant &mdash; Azure Speech &amp; OpenAI</span>
+            </div>
+            <button type="button" class="prototype-close-btn" onclick="closeAiMeetingPrototype()">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"
+                    stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M19 12H5M12 19l-7-7 7-7" />
+                </svg>
+                Close Prototype
+            </button>
+        </div>
+        <iframe id="aimeeting-iframe" class="prototype-overlay-iframe" style="background:#0b0f19;"
+            title="AI Meeting Summary Assistant Prototype"></iframe>
+    </div>
+
+    <script>
+        function openAiMeetingPrototype() {
+            if (typeof closeAllPrototypes === 'function') closeAllPrototypes();
+            const container = document.getElementById('aimeeting-prototype-container');
+            const iframe = document.getElementById('aimeeting-iframe');
+            if (!container || !iframe) return;
+            container.style.display = 'flex';
+            container.classList.add('is-open');
+            document.body.style.overflow = 'hidden';
+            iframe.removeAttribute('srcdoc');
+            iframe.src = 'ai-meeting-assistant.html';
+        }
+
+        function closeAiMeetingPrototype() {
+            const container = document.getElementById('aimeeting-prototype-container');
+            const iframe = document.getElementById('aimeeting-iframe');
+            if (container) {
+                container.style.display = 'none';
+                container.classList.remove('is-open');
+            }
+            const csModal = document.getElementById('case-study-modal');
+            if (!csModal || !csModal.classList.contains('active')) {
+                document.body.style.overflow = '';
+            }
+            if (iframe) {
+                iframe.removeAttribute('srcdoc');
+                iframe.src = 'about:blank';
+            }
+        }
+    </script>
+
+    <!-- Enterprise Knowledge Assistant Prototype Overlay -->
+    <div id="eknowledge-prototype-container" class="prototype-overlay-container" style="background:#0b0f19;">
+        <div class="prototype-overlay-bar" style="background:#0b0f19;">
+            <div class="prototype-overlay-meta">
+                <span class="prototype-overlay-badge">Live Prototype</span>
+                <span class="prototype-overlay-title">Enterprise Knowledge Assistant &mdash; Microsoft Foundry RAG</span>
+            </div>
+            <button type="button" class="prototype-close-btn" onclick="closeEnterpriseKnowledgePrototype()">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"
+                    stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M19 12H5M12 19l-7-7 7-7" />
+                </svg>
+                Close Prototype
+            </button>
+        </div>
+        <iframe id="eknowledge-iframe" class="prototype-overlay-iframe" style="background:#0b0f19;"
+            title="Enterprise Knowledge Assistant Prototype"></iframe>
+    </div>
+
+    <script>
+        function openEnterpriseKnowledgePrototype() {
+            if (typeof closeAllPrototypes === 'function') closeAllPrototypes();
+            const container = document.getElementById('eknowledge-prototype-container');
+            const iframe = document.getElementById('eknowledge-iframe');
+            if (!container || !iframe) return;
+            container.style.display = 'flex';
+            container.classList.add('is-open');
+            document.body.style.overflow = 'hidden';
+            iframe.removeAttribute('srcdoc');
+            iframe.src = 'enterprise-knowledge-assistant.html';
+        }
+
+        function closeEnterpriseKnowledgePrototype() {
+            const container = document.getElementById('eknowledge-prototype-container');
+            const iframe = document.getElementById('eknowledge-iframe');
+            if (container) {
+                container.style.display = 'none';
+                container.classList.remove('is-open');
+            }
+            const csModal = document.getElementById('case-study-modal');
+            if (!csModal || !csModal.classList.contains('active')) {
+                document.body.style.overflow = '';
+            }
+            if (iframe) {
+                iframe.removeAttribute('srcdoc');
+                iframe.src = 'about:blank';
+            }
+        }
+    </script>
+    </script>
     <!-- End AI Shopping Agent Interactive Prototype -->
 
 
@@ -20682,7 +20929,9 @@ body::before {
                 'attendance-prototype-container',
                 'print2digital-prototype-container',
                 'aicall-prototype-container',
-                'aishopping-prototype-container'
+                'aishopping-prototype-container',
+                'aimeeting-prototype-container',
+                'eknowledge-prototype-container'
             ];
             containers.forEach(id => {
                 const el = document.getElementById(id);

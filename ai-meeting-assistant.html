@@ -1,0 +1,381 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AI Meeting Summary Assistant — Azure MVP</title>
+  <style>
+    :root {
+      --bg: #f1f5f9;
+      --surface: #ffffff;
+      --surface-2: #f8fafc;
+      --border: #e2e8f0;
+      --ink: #0f172a;
+      --muted: #64748b;
+      --blue: #2563eb;
+      --blue-soft: #eff6ff;
+      --green: #059669;
+      --green-soft: #ecfdf5;
+      --amber: #d97706;
+      --amber-soft: #fffbeb;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--ink);
+      line-height: 1.5;
+      min-height: 100vh;
+    }
+    .topbar {
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      padding: 14px 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      position: sticky;
+      top: 0;
+      z-index: 20;
+    }
+    .brand { display: flex; align-items: center; gap: 10px; }
+    .brand-icon {
+      width: 36px; height: 36px; border-radius: 10px;
+      background: linear-gradient(135deg, #2563eb, #0284c7);
+      display: flex; align-items: center; justify-content: center;
+      font-weight: 800; font-size: 15px; color: #fff; flex-shrink: 0;
+    }
+    .brand-title { font-size: 15px; font-weight: 700; color: var(--ink); }
+    .brand-sub { font-size: 11.5px; color: var(--muted); }
+    .badges { display: flex; gap: 6px; flex-wrap: wrap; }
+    .badge {
+      font-size: 11px; font-weight: 600; padding: 4px 10px; border-radius: 999px;
+      background: var(--blue-soft); color: var(--blue); border: 1px solid #bfdbfe;
+      white-space: nowrap;
+    }
+    .main { max-width: 1160px; margin: 0 auto; padding: 20px 16px 48px; }
+    .panel {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 18px;
+      margin-bottom: 18px;
+      box-shadow: 0 1px 3px rgba(15, 23, 42, 0.04);
+    }
+    .input-header {
+      display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap;
+      margin-bottom: 14px;
+    }
+    .panel-title { font-size: 14px; font-weight: 700; color: var(--ink); }
+    .mode-switch {
+      display: inline-flex; background: var(--bg); padding: 4px; border-radius: 10px; border: 1px solid var(--border);
+    }
+    .mode-btn {
+      border: none; background: transparent; color: var(--muted);
+      padding: 7px 14px; border-radius: 7px; font-size: 12.5px; font-weight: 600; cursor: pointer;
+    }
+    .mode-btn.active { background: var(--blue); color: #fff; }
+    .input-grid {
+      display: grid; grid-template-columns: 1.5fr 1fr; gap: 16px; align-items: start;
+    }
+    textarea {
+      width: 100%; min-height: 145px; background: var(--surface-2); color: var(--ink);
+      border: 1px solid var(--border); border-radius: 10px; padding: 12px;
+      font-family: inherit; font-size: 13px; line-height: 1.55; resize: vertical; outline: none;
+    }
+    textarea:focus { border-color: var(--blue); background: #fff; }
+    .dropzone {
+      display: block; border: 2px dashed #93c5fd; border-radius: 10px; padding: 26px 14px;
+      text-align: center; background: var(--blue-soft); cursor: pointer;
+    }
+    .dropzone input { display: none; }
+    .controls-col { display: flex; flex-direction: column; gap: 10px; }
+    .presets { display: flex; gap: 6px; flex-wrap: wrap; }
+    .preset-btn {
+      background: var(--surface-2); border: 1px solid var(--border); color: var(--ink);
+      font-size: 11.5px; font-weight: 600; padding: 6px 10px; border-radius: 8px; cursor: pointer; flex: 1 1 auto;
+    }
+    .preset-btn:hover { border-color: var(--blue); color: var(--blue); }
+    .diar-row { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    .diar-row input {
+      width: 100%; min-width: 0; background: var(--surface-2); border: 1px solid var(--border);
+      color: var(--ink); border-radius: 8px; padding: 8px 10px; font-size: 12px;
+    }
+    .run-btn {
+      width: 100%; border: none; border-radius: 10px; padding: 12px 16px;
+      background: var(--blue); color: #fff; font-size: 13.5px; font-weight: 700; cursor: pointer;
+    }
+    .run-btn:hover { background: #1d4ed8; }
+    .status-txt { font-size: 12px; color: var(--blue); min-height: 18px; }
+    .review-alert {
+      background: var(--amber-soft); border: 1px solid #fde68a; color: #92400e;
+      padding: 10px 14px; border-radius: 10px; font-size: 12.5px; font-weight: 600;
+      margin-bottom: 16px; display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap;
+    }
+    .bento-grid {
+      display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; margin-bottom: 18px;
+    }
+    .bento-card {
+      background: var(--surface); border: 1px solid var(--border); border-radius: 14px; padding: 16px; min-width: 0;
+    }
+    .bento-head {
+      font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em;
+      color: var(--muted); margin-bottom: 10px; padding-bottom: 8px; border-bottom: 1px solid var(--border);
+    }
+    ul.clean { list-style: none; display: flex; flex-direction: column; gap: 8px; }
+    ul.clean li {
+      background: var(--surface-2); border: 1px solid var(--border); padding: 9px 11px;
+      border-radius: 8px; font-size: 13px; word-break: break-word;
+    }
+    .action-card {
+      background: var(--surface-2); border-left: 3px solid var(--blue);
+      border-radius: 8px; padding: 10px 12px; margin-bottom: 8px;
+    }
+    .action-task { font-size: 13px; font-weight: 600; margin-bottom: 6px; word-break: break-word; }
+    .chips { display: flex; gap: 6px; flex-wrap: wrap; font-size: 11.5px; }
+    .chip { background: #fff; border: 1px solid var(--border); padding: 2px 8px; border-radius: 6px; color: var(--muted); }
+    .chip strong { color: var(--ink); }
+    .transcript-pre {
+      background: #0f172a; color: #e2e8f0; border-radius: 10px; padding: 14px;
+      font-size: 12px; line-height: 1.55; white-space: pre-wrap; word-break: break-word;
+      max-height: 240px; overflow-y: auto;
+    }
+    .btn-outline {
+      background: #fff; border: 1px solid var(--border); color: var(--ink);
+      padding: 6px 12px; border-radius: 8px; font-size: 12px; font-weight: 600; cursor: pointer;
+    }
+    .btn-outline:hover { border-color: var(--blue); color: var(--blue); }
+    .hidden { display: none; }
+    @media (max-width: 960px) {
+      .input-grid, .bento-grid { grid-template-columns: 1fr; }
+    }
+    @media (max-width: 480px) {
+      .diar-row { grid-template-columns: 1fr; }
+      .topbar { padding: 12px 14px; }
+      .main { padding: 14px 12px 36px; }
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-icon">MS</div>
+      <div>
+        <div class="brand-title">AI Meeting Summary Assistant</div>
+        <div class="brand-sub">FastAPI &bull; Azure Speech 2025-10-15 &bull; Azure OpenAI Pydantic</div>
+      </div>
+    </div>
+    <div class="badges">
+      <span class="badge">Container Apps</span>
+      <span class="badge">Speaker Diarization</span>
+      <span class="badge">Zero-Hallucination</span>
+    </div>
+  </header>
+
+  <main class="main">
+    <section class="panel">
+      <div class="input-header">
+        <div class="panel-title">Step 1: Choose Meeting Input (Audio or Transcript)</div>
+        <div class="mode-switch">
+          <button type="button" class="mode-btn active" id="tab-transcript" onclick="switchMode('transcript')">Paste Transcript</button>
+          <button type="button" class="mode-btn" id="tab-audio" onclick="switchMode('audio')">Upload Audio</button>
+        </div>
+      </div>
+      <div class="input-grid">
+        <div>
+          <div id="pane-transcript">
+            <textarea id="transcriptInput" placeholder="Paste meeting transcript here..."></textarea>
+          </div>
+          <div id="pane-audio" class="hidden">
+            <label class="dropzone" for="audioFile">
+              <div style="font-size:22px;margin-bottom:4px;">🎙️</div>
+              <div style="font-size:13px;font-weight:700;">Select WAV, MP3, OGG, FLAC, or WEBM</div>
+              <div id="audioFileName" style="font-size:11.5px;color:var(--muted);margin-top:4px;">No file selected</div>
+              <input id="audioFile" type="file" accept=".wav,.mp3,.ogg,.flac,.webm,.wma,.aac" onchange="handleFilePick(this)" />
+            </label>
+          </div>
+        </div>
+        <div class="controls-col">
+          <div class="presets">
+            <button type="button" class="preset-btn" onclick="loadPreset('dashboard')">Sample 1: Dashboard</button>
+            <button type="button" class="preset-btn" onclick="loadPreset('governance')">Sample 2: Unassigned</button>
+            <button type="button" class="preset-btn" onclick="loadPreset('diarized')">Sample 3: Diarized</button>
+          </div>
+          <div class="diar-row">
+            <input id="mapSpeaker0" type="text" placeholder="Speaker 0 → Name" />
+            <input id="mapSpeaker1" type="text" placeholder="Speaker 1 → Name" />
+          </div>
+          <button type="button" class="run-btn" id="generateBtn" onclick="generateNotes()">Generate Meeting Notes</button>
+          <div class="status-txt" id="statusBar">Ready.</div>
+        </div>
+      </div>
+    </section>
+
+    <div class="review-alert">
+      <span>⚠️ AI generated - please review before sharing or pushing to Teams / Planner.</span>
+      <span id="meetingTitle" style="color:var(--ink);font-weight:800;">Customer Dashboard Project Meeting</span>
+    </div>
+
+    <section class="bento-grid">
+      <div class="bento-card">
+        <div class="bento-head">Executive Summary</div>
+        <ul class="clean" id="summaryList"></ul>
+      </div>
+      <div class="bento-card">
+        <div class="bento-head">Explicit Decisions</div>
+        <ul class="clean" id="decisionsList"></ul>
+      </div>
+      <div class="bento-card">
+        <div class="bento-head">Action Items (Owner &amp; Due Date)</div>
+        <div id="actionsList"></div>
+      </div>
+    </section>
+
+    <section class="panel">
+      <div class="input-header" style="margin-bottom:10px;">
+        <div class="panel-title" id="bottomTitle">Speaker-Labelled Transcript</div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;">
+          <button type="button" class="btn-outline" onclick="toggleJsonView()" id="jsonToggleBtn">View Pydantic JSON</button>
+          <button type="button" class="btn-outline" onclick="downloadMarkdown()">Export Markdown</button>
+        </div>
+      </div>
+      <pre class="transcript-pre" id="transcriptOutput"></pre>
+      <pre class="transcript-pre hidden" id="jsonOutput" style="color:#38bdf8;"></pre>
+    </section>
+  </main>
+
+  <script>
+    const PRESETS = {
+      dashboard: {
+        transcript: `Jagan: We need to complete the customer dashboard this week.\nRahul: I finished the API integration.\nPriya: The dashboard still needs testing.\nJagan: Priya, please complete the testing by Thursday.\nPriya: Sure.\nRahul: What about deployment?\nJagan: I will deploy it to Azure on Friday.\nRahul: Then we can demonstrate it to the customer next Monday.\nJagan: Agreed.`,
+        notes: {
+          title: 'Customer Dashboard Project Meeting',
+          summary: ['The API integration is complete.', 'Dashboard testing and Azure deployment remain before customer demo.'],
+          decisions: ['The customer demonstration is planned for next Monday.'],
+          action_items: [
+            { task: 'Complete dashboard testing', owner: 'Priya', due_date: 'Thursday' },
+            { task: 'Deploy the dashboard to Azure', owner: 'Jagan', due_date: 'Friday' }
+          ]
+        }
+      },
+      governance: {
+        transcript: `Speaker 0: We should update the website soon.\nSpeaker 1: Someone needs to review the security checklist.\nSpeaker 0: Priya will test it.\nSpeaker 1: Rahul will update the API.\nSpeaker 0: Maybe we can launch next month.`,
+        notes: {
+          title: 'Website & API Readiness Check-in',
+          summary: ['Team discussed updating the website and reviewing the security checklist.', 'No firm launch date was finalized.'],
+          decisions: [],
+          action_items: [
+            { task: 'Test the website update', owner: 'Priya', due_date: null },
+            { task: 'Update the API', owner: 'Rahul', due_date: null },
+            { task: 'Review the security checklist', owner: null, due_date: null }
+          ]
+        }
+      },
+      diarized: {
+        transcript: `Speaker 0: Let's finalize the Azure Speech Fast Transcription endpoint for the MVP.\nSpeaker 1: I will configure the 2025-10-15 REST API with diarization enabled by Wednesday.\nSpeaker 0: Great, I will containerize the FastAPI backend for Azure Container Apps by Friday.`,
+        notes: {
+          title: 'Azure Speech & Container Apps MVP Sync',
+          summary: ['Team aligned on Azure Speech Fast Transcription REST API 2025-10-15.', 'FastAPI backend will be containerized for Azure Container Apps.'],
+          decisions: ['Use Azure Speech Fast Transcription (2025-10-15) with diarization enabled.'],
+          action_items: [
+            { task: 'Configure Azure Speech 2025-10-15 REST API with diarization', owner: 'Speaker 1', due_date: 'Wednesday' },
+            { task: 'Containerize FastAPI backend for Azure Container Apps', owner: 'Speaker 0', due_date: 'Friday' }
+          ]
+        }
+      }
+    };
+
+    let currentMode = 'transcript', lastResult = null, showingJson = false;
+
+    function switchMode(mode) {
+      currentMode = mode;
+      document.getElementById('tab-transcript').classList.toggle('active', mode === 'transcript');
+      document.getElementById('tab-audio').classList.toggle('active', mode === 'audio');
+      document.getElementById('pane-transcript').classList.toggle('hidden', mode !== 'transcript');
+      document.getElementById('pane-audio').classList.toggle('hidden', mode !== 'audio');
+    }
+
+    function handleFilePick(input) {
+      const f = input.files && input.files[0];
+      document.getElementById('audioFileName').textContent = f ? `Selected: ${f.name}` : 'No file selected';
+    }
+
+    function loadPreset(key) {
+      const p = PRESETS[key];
+      if (!p) return;
+      document.getElementById('transcriptInput').value = p.transcript;
+      renderData(p.transcript, p.notes);
+      document.getElementById('statusBar').textContent = `Loaded "${p.notes.title}".`;
+    }
+
+    function generateNotes() {
+      const raw = document.getElementById('transcriptInput').value.trim();
+      const file = document.getElementById('audioFile').files[0];
+      if (currentMode === 'transcript' && !raw) { document.getElementById('statusBar').textContent = 'Please paste a transcript.'; return; }
+      if (currentMode === 'audio' && !file && !raw) { document.getElementById('statusBar').textContent = 'Please upload audio or load Sample 3.'; return; }
+      const source = raw || PRESETS.diarized.transcript;
+      const s0 = document.getElementById('mapSpeaker0').value.trim();
+      const s1 = document.getElementById('mapSpeaker1').value.trim();
+      let mapped = source;
+      if (s0) mapped = mapped.replace(/\bSpeaker 0\b/g, s0);
+      if (s1) mapped = mapped.replace(/\bSpeaker 1\b/g, s1);
+      const matched = Object.values(PRESETS).find(p => p.transcript.trim() === source.trim());
+      const notes = matched ? JSON.parse(JSON.stringify(matched.notes)) : {
+        title: 'Custom Meeting Summary',
+        summary: source.split('\n').filter(Boolean).slice(0, 3),
+        decisions: ['Review extracted action items with participants.'],
+        action_items: [{ task: 'Follow up on discussed items', owner: null, due_date: null }]
+      };
+      notes.action_items = notes.action_items.map(a => ({
+        ...a,
+        owner: a.owner === 'Speaker 0' && s0 ? s0 : (a.owner === 'Speaker 1' && s1 ? s1 : a.owner)
+      }));
+      renderData(mapped, notes);
+      document.getElementById('statusBar').textContent = 'Meeting notes generated.';
+    }
+
+    function renderData(transcript, notes) {
+      lastResult = { transcript, notes };
+      document.getElementById('meetingTitle').textContent = notes.title || 'Meeting Notes';
+      document.getElementById('summaryList').innerHTML = (notes.summary || []).map(s => `<li>${esc(s)}</li>`).join('');
+      document.getElementById('decisionsList').innerHTML = (notes.decisions && notes.decisions.length)
+        ? notes.decisions.map(d => `<li>${esc(d)}</li>`).join('')
+        : '<li style="color:var(--muted);">No explicit decisions recorded.</li>';
+      document.getElementById('actionsList').innerHTML = (notes.action_items || []).map(a => `
+        <div class="action-card">
+          <div class="action-task">${esc(a.task)}</div>
+          <div class="chips">
+            <span class="chip">Owner: <strong>${esc(a.owner || 'Unassigned')}</strong></span>
+            <span class="chip">Due: <strong>${esc(a.due_date || 'Not specified')}</strong></span>
+          </div>
+        </div>
+      `).join('');
+      document.getElementById('transcriptOutput').textContent = transcript;
+      document.getElementById('jsonOutput').textContent = JSON.stringify(lastResult, null, 2);
+    }
+
+    function toggleJsonView() {
+      showingJson = !showingJson;
+      document.getElementById('transcriptOutput').classList.toggle('hidden', showingJson);
+      document.getElementById('jsonOutput').classList.toggle('hidden', !showingJson);
+      document.getElementById('bottomTitle').textContent = showingJson ? 'Pydantic MeetingNotes JSON' : 'Speaker-Labelled Transcript';
+      document.getElementById('jsonToggleBtn').textContent = showingJson ? 'View Transcript' : 'View Pydantic JSON';
+    }
+
+    function downloadMarkdown() {
+      if (!lastResult) return;
+      const n = lastResult.notes;
+      const md = `# ${n.title}\n\n## Summary\n${n.summary.map(s => `- ${s}`).join('\n')}\n\n## Decisions\n${(n.decisions.length ? n.decisions : ['None']).map(d => `- ${d}`).join('\n')}\n\n## Action Items\n${n.action_items.map(a => `- [ ] ${a.task} (Owner: ${a.owner || 'Unassigned'}, Due: ${a.due_date || 'Not specified'})`).join('\n')}\n`;
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(new Blob([md], { type: 'text/markdown' }));
+      a.download = 'meeting-notes.md';
+      a.click();
+    }
+
+    function esc(v) { const d = document.createElement('div'); d.textContent = String(v ?? ''); return d.innerHTML; }
+    loadPreset('dashboard');
+  </script>
+</body>
+</html>

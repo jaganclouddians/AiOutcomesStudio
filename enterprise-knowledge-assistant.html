@@ -1,0 +1,317 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Enterprise Knowledge Assistant — Microsoft Foundry RAG Prototype</title>
+  <style>
+    :root {
+      --bg: #0b0f19;
+      --surface: #111827;
+      --surface-2: #1a2336;
+      --border: rgba(255, 255, 255, 0.1);
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --accent: #ff6633;
+      --accent-2: #e82a68;
+      --blue: #38bdf8;
+      --green: #10b981;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+      min-height: 100vh;
+    }
+    .topbar {
+      background: rgba(17, 24, 39, 0.94);
+      border-bottom: 1px solid var(--border);
+      padding: 14px 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      backdrop-filter: blur(12px);
+    }
+    .brand { display: flex; align-items: center; gap: 10px; min-width: 0; }
+    .brand-icon {
+      width: 36px; height: 36px; border-radius: 10px;
+      background: linear-gradient(135deg, var(--accent), var(--accent-2));
+      display: flex; align-items: center; justify-content: center;
+      font-weight: 800; font-size: 15px; color: #fff; flex-shrink: 0;
+    }
+    .brand-title { font-size: 15px; font-weight: 700; }
+    .brand-sub { font-size: 11px; color: var(--muted); }
+    .pills { display: flex; gap: 6px; flex-wrap: wrap; }
+    .pill {
+      font-size: 11px; font-weight: 600; padding: 4px 10px; border-radius: 999px;
+      background: rgba(56, 189, 248, 0.12); border: 1px solid rgba(56, 189, 248, 0.3); color: var(--blue);
+      white-space: nowrap;
+    }
+    .container {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 18px 16px 40px;
+      display: grid;
+      grid-template-columns: 1.3fr 1fr;
+      gap: 18px;
+    }
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 18px;
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+    }
+    .card-title {
+      font-size: 12.5px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.06em;
+      color: var(--blue); margin-bottom: 12px; display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap;
+    }
+    .governance-bar {
+      background: rgba(16, 185, 129, 0.1);
+      border: 1px solid rgba(16, 185, 129, 0.35);
+      color: #6ee7b7;
+      padding: 8px 12px;
+      border-radius: 10px;
+      font-size: 11.5px;
+      font-weight: 600;
+      margin-bottom: 12px;
+    }
+    .chat-box {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px;
+      min-height: 300px;
+      max-height: 400px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      margin-bottom: 12px;
+    }
+    .msg {
+      max-width: 88%;
+      padding: 10px 13px;
+      border-radius: 12px;
+      font-size: 13px;
+      line-height: 1.5;
+      word-break: break-word;
+    }
+    .msg.user {
+      align-self: flex-end;
+      background: linear-gradient(135deg, var(--accent), var(--accent-2));
+      color: #fff;
+    }
+    .msg.ai {
+      align-self: flex-start;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      color: var(--text);
+    }
+    .cite-chip {
+      display: inline-block;
+      margin-top: 8px;
+      margin-right: 6px;
+      font-size: 11px;
+      font-weight: 600;
+      padding: 3px 8px;
+      border-radius: 6px;
+      background: rgba(56, 189, 248, 0.14);
+      border: 1px solid rgba(56, 189, 248, 0.35);
+      color: var(--blue);
+    }
+    .prompts { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 12px; }
+    .prompt-btn {
+      background: var(--surface-2); border: 1px solid var(--border); color: var(--text);
+      font-size: 11.5px; font-weight: 600; padding: 6px 10px; border-radius: 8px; cursor: pointer;
+    }
+    .prompt-btn:hover { border-color: var(--accent); color: #ffb088; }
+    .input-row { display: flex; gap: 8px; }
+    .input-row input {
+      flex: 1; min-width: 0; background: var(--bg); border: 1px solid var(--border);
+      color: var(--text); border-radius: 10px; padding: 10px 12px; font-size: 13px; outline: none;
+    }
+    .input-row input:focus { border-color: var(--accent); }
+    .send-btn {
+      border: none; border-radius: 10px; padding: 10px 16px;
+      background: linear-gradient(135deg, var(--accent), var(--accent-2));
+      color: #fff; font-size: 13px; font-weight: 700; cursor: pointer; white-space: nowrap;
+    }
+    .source-item {
+      background: var(--surface-2); border: 1px solid var(--border);
+      border-radius: 10px; padding: 11px 12px; margin-bottom: 10px;
+    }
+    .source-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 4px; flex-wrap: wrap; }
+    .source-name { font-size: 13px; font-weight: 700; }
+    .source-tag {
+      font-size: 10.5px; font-weight: 700; padding: 2px 8px; border-radius: 999px;
+      background: rgba(56, 189, 248, 0.14); color: var(--blue);
+    }
+    .source-snippet { font-size: 12px; color: var(--muted); line-height: 1.45; }
+    @media (max-width: 900px) {
+      .container { grid-template-columns: 1fr; padding: 14px 12px 36px; }
+    }
+    @media (max-width: 480px) {
+      .topbar { padding: 12px 14px; }
+      .card { padding: 14px; }
+      .input-row { flex-direction: column; }
+      .send-btn { width: 100%; }
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-icon">EK</div>
+      <div>
+        <div class="brand-title">Enterprise Knowledge Assistant</div>
+        <div class="brand-sub">Microsoft Foundry Agent Service &bull; Foundry IQ &bull; Azure AI Search</div>
+      </div>
+    </div>
+    <div class="pills">
+      <span class="pill">Entra ID</span>
+      <span class="pill">SharePoint</span>
+      <span class="pill">Azure Blob</span>
+      <span class="pill">Grounded RAG</span>
+    </div>
+  </header>
+
+  <main class="container">
+    <section class="card">
+      <div class="card-title">
+        <span>1. Ask Company Knowledge</span>
+        <span style="font-size:11px;color:var(--muted);">Permission-aware retrieval</span>
+      </div>
+      <div class="governance-bar">
+        🔐 Grounded to approved SharePoint &amp; Azure Blob Storage records only. Unapproved or undocumented topics are never guessed.
+      </div>
+      <div class="chat-box" id="chatBox"></div>
+      <div class="prompts">
+        <button type="button" class="prompt-btn" onclick="askSample('status')">What was the last project status?</button>
+        <button type="button" class="prompt-btn" onclick="askSample('rollback')">How do we run an Azure rollback?</button>
+        <button type="button" class="prompt-btn" onclick="askSample('handover')">Where are Q3 handover notes?</button>
+        <button type="button" class="prompt-btn" onclick="askSample('unknown')">What is the undocumented coffee budget?</button>
+      </div>
+      <div class="input-row">
+        <input id="qInput" type="text" placeholder="Ask about projects, SOPs, decisions, or handover docs..." onkeydown="if(event.key==='Enter')sendQuestion()" />
+        <button type="button" class="send-btn" onclick="sendQuestion()">Ask Assistant</button>
+      </div>
+    </section>
+
+    <section class="card">
+      <div class="card-title">
+        <span>2. Foundry IQ — Retrieved Sources</span>
+        <span style="font-size:11px;color:var(--green);">● Hybrid + Semantic</span>
+      </div>
+      <div id="sourcesPanel"></div>
+    </section>
+  </main>
+
+  <script>
+    const KB = {
+      status: {
+        q: 'What was the last project status?',
+        a: 'Per the latest Steering Committee summary, the Core API integration is 100% complete, UAT sign-off is scheduled for Thursday, and production cutover on Azure Container Apps is planned for Friday.',
+        sources: [
+          { name: 'Q4_Project_Status_Report.docx', repo: 'SharePoint • Project Docs', score: '0.94', snippet: 'API integration completed on schedule. UAT sign-off Thursday; production deployment Friday.' },
+          { name: 'Weekly_Sync_Notes_Oct.pdf', repo: 'SharePoint • Meeting Notes', score: '0.89', snippet: 'Confirmed cutover window and rollback owner (Priya N.).' }
+        ]
+      },
+      rollback: {
+        q: 'How do we run an Azure rollback?',
+        a: 'Use the Standard Production Rollback SOP: (1) Switch traffic weight back to the previous revision in Azure Container Apps, (2) verify /health returns HTTP 200, and (3) log the incident in the Ops channel.',
+        sources: [
+          { name: 'SOP-OPS-014_Azure_Rollback.pdf', repo: 'SharePoint • SOPs', score: '0.96', snippet: 'Revision traffic split rollback procedure for Azure Container Apps with zero-downtime verification.' }
+        ]
+      },
+      handover: {
+        q: 'Where are Q3 handover notes?',
+        a: 'The Q3 handover package is stored in Azure Blob Storage under approved-handovers/Q3-Release-Handover.pdf, including architecture diagrams, known fixes, and escalation contacts.',
+        sources: [
+          { name: 'Q3-Release-Handover.pdf', repo: 'Azure Blob Storage • Approved Files', score: '0.92', snippet: 'Complete knowledge transfer pack covering service endpoints, Entra ID RBAC roles, and runbooks.' }
+        ]
+      },
+      unknown: {
+        q: 'What is the undocumented coffee budget?',
+        a: 'I could not find any approved or documented information about this topic in SharePoint or Azure Blob Storage. Answers are strictly limited to verified enterprise records.',
+        sources: []
+      }
+    };
+
+    function addMsg(role, text, citations = []) {
+      const box = document.getElementById('chatBox');
+      const div = document.createElement('div');
+      div.className = 'msg ' + role;
+      div.textContent = text;
+      if (citations.length) {
+        const wrap = document.createElement('div');
+        citations.forEach(c => {
+          const sp = document.createElement('span');
+          sp.className = 'cite-chip';
+          sp.textContent = '📄 ' + c.name;
+          wrap.appendChild(sp);
+        });
+        div.appendChild(wrap);
+      }
+      box.appendChild(div);
+      box.scrollTop = box.scrollHeight;
+    }
+
+    function renderSources(sources) {
+      const panel = document.getElementById('sourcesPanel');
+      if (!sources.length) {
+        panel.innerHTML = '<div class="source-item"><div class="source-name">No approved documents matched</div><div class="source-snippet">Foundry IQ returned 0 grounded chunks. No fabricated answer was generated.</div></div>';
+        return;
+      }
+      panel.innerHTML = sources.map(s => `
+        <div class="source-item">
+          <div class="source-head">
+            <span class="source-name">📄 ${s.name}</span>
+            <span class="source-tag">${s.repo} · ${s.score}</span>
+          </div>
+          <div class="source-snippet">${s.snippet}</div>
+        </div>
+      `).join('');
+    }
+
+    function askSample(key) {
+      const item = KB[key];
+      if (!item) return;
+      addMsg('user', item.q);
+      setTimeout(() => {
+        addMsg('ai', item.a, item.sources);
+        renderSources(item.sources);
+      }, 220);
+    }
+
+    function sendQuestion() {
+      const inp = document.getElementById('qInput');
+      const q = inp.value.trim();
+      if (!q) return;
+      inp.value = '';
+      addMsg('user', q);
+      const lower = q.toLowerCase();
+      const key = lower.includes('status') ? 'status'
+        : lower.includes('rollback') ? 'rollback'
+        : lower.includes('handover') ? 'handover'
+        : 'unknown';
+      const item = KB[key];
+      setTimeout(() => {
+        addMsg('ai', item.a, item.sources);
+        renderSources(item.sources);
+      }, 240);
+    }
+
+    askSample('status');
+  </script>
+</body>
+</html>
