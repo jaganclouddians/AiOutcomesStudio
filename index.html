@@ -5263,7 +5263,7 @@
             left: 0;
             right: 0;
             width: 100%;
-            height: 64px;
+            height: 86px;
             background: linear-gradient(180deg, rgba(11, 15, 25, 0.75) 0%, rgba(11, 15, 25, 0) 100%);
             z-index: 120;
             display: flex;
@@ -5286,8 +5286,15 @@
             padding: 0 24px;
             display: flex;
             align-items: center;
-            justify-content: center;
+            justify-content: space-between;
             gap: 16px;
+        }
+
+        .site-nav-logo-img {
+            height: 76px;
+            width: auto;
+            display: block;
+            object-fit: contain;
         }
 
         .site-nav-brand {
@@ -5465,8 +5472,16 @@
         }
 
         @media (max-width: 768px) {
+            .site-navbar {
+                height: 70px;
+            }
+
             .site-navbar-inner {
-                justify-content: flex-end;
+                justify-content: space-between;
+            }
+
+            .site-nav-logo-img {
+                height: 52px;
             }
 
             .site-nav-links {
@@ -5495,12 +5510,16 @@
     <!-- Top Navigation Bar (Desktop & Mobile Responsive) -->
     <nav class="site-navbar" id="site-navbar" aria-label="Primary Navigation">
         <div class="site-navbar-inner">
+            <a href="#" class="site-nav-brand" aria-label="Cloudalytix Home">
+                <img src="assets/images/cloudalytix-logo.png" alt="Cloudalytix — Powered by Clouddians" class="site-nav-logo-img" />
+            </a>
             <div class="site-nav-links">
                 <a href="#" class="site-nav-link">Home</a>
                 <a href="#trending-innovation-stream" class="site-nav-link">Trending</a>
                 <a href="#case-studies" class="site-nav-link">Case Studies</a>
                 <a href="#business-impact-dashboard" class="site-nav-link">ROI Dashboard</a>
                 <a href="#industry-case-studies" class="site-nav-link">Industries</a>
+                <a href="#contact-us" class="site-nav-link">Contact</a>
             </div>
             <button type="button" id="site-nav-toggle" class="site-nav-toggle" aria-label="Toggle navigation menu"
                 aria-expanded="false" aria-controls="site-mobile-menu">
@@ -5519,6 +5538,7 @@
         <a href="#case-studies" class="site-nav-link">Case Studies</a>
         <a href="#business-impact-dashboard" class="site-nav-link">ROI Dashboard</a>
         <a href="#industry-case-studies" class="site-nav-link">Industries</a>
+        <a href="#contact-us" class="site-nav-link">Contact</a>
     </div>
     <script>
         (function () {
@@ -9069,6 +9089,250 @@
             </div>
         </div>
     </section>
+
+    <!-- Contact Us Section -->
+    <section id="contact-us" class="section container" style="scroll-margin-top: 84px; padding: 4.5rem 1.25rem 5.5rem; text-align: center;">
+        <div style="max-width: 720px; margin: 0 auto;">
+            <span style="display: inline-block; padding: 6px 16px; border-radius: 999px; background: rgba(255, 102, 51, 0.08); border: 1px solid rgba(255, 102, 51, 0.35); color: #FF6633; font-size: 0.72rem; font-weight: 700; letter-spacing: 0.12em; text-transform: uppercase; margin-bottom: 1.25rem;">
+                CONTACT US
+            </span>
+            <h2 style="font-family: var(--font-display); font-size: clamp(1.85rem, 4vw, 2.75rem); font-weight: 800; color: #FFFFFF; margin-bottom: 1rem; line-height: 1.2;">
+                Let's Build Something Remarkable
+            </h2>
+            <p style="color: #94A3B8; font-size: 1rem; line-height: 1.65; max-width: 560px; margin: 0 auto 2.5rem;">
+                Together with our Clouddians, let's build with trust at the core, innovation at every step, and partnership all the way.
+            </p>
+
+            <div style="background: rgba(15, 23, 42, 0.78); border: 1px solid rgba(255, 255, 255, 0.08); border-radius: 20px; padding: clamp(1.75rem, 4vw, 2.75rem) clamp(1.25rem, 4vw, 2.5rem); max-width: 540px; margin: 0 auto; box-shadow: 0 20px 50px rgba(0, 0, 0, 0.45);">
+                <h3 style="font-family: var(--font-display); font-size: 1.3rem; font-weight: 700; color: #FFFFFF; margin-bottom: 1.5rem;">
+                    Cloudalytix Tech Solutions LLP
+                </h3>
+
+                <div style="display: flex; flex-direction: column; align-items: center; gap: 1rem; margin-bottom: 2rem; color: #94A3B8; font-size: 0.95rem;">
+                    <div style="display: flex; align-items: flex-start; gap: 10px; text-align: left;">
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#FF6633" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0; margin-top: 3px;"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"></path><circle cx="12" cy="10" r="3"></circle></svg>
+                        <div>
+                            <div>Chennai, India</div>
+                            <div>Bangalore, India</div>
+                        </div>
+                    </div>
+                    <a href="mailto:info@clouddians.com" style="display: inline-flex; align-items: center; gap: 10px; color: #94A3B8; text-decoration: none; transition: color 0.2s;" onmouseover="this.style.color='#FFFFFF'" onmouseout="this.style.color='#94A3B8'">
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#FF6633" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0;"><rect x="2" y="4" width="20" height="16" rx="2"></rect><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"></path></svg>
+                        <span>info@clouddians.com</span>
+                    </a>
+                    <a href="https://www.linkedin.com/company/cloudalytix" target="_blank" rel="noopener noreferrer" style="display: inline-flex; align-items: center; gap: 10px; color: #94A3B8; text-decoration: none; transition: color 0.2s;" onmouseover="this.style.color='#FFFFFF'" onmouseout="this.style.color='#94A3B8'">
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#FF6633" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0;"><path d="M16 8a6 6 0 0 1 6 6v7h-4v-7a2 2 0 0 0-2-2 2 2 0 0 0-2 2v7h-4v-7a6 6 0 0 1 6-6z"></path><rect x="2" y="9" width="4" height="12"></rect><circle cx="4" cy="4" r="2"></circle></svg>
+                        <span>Follow us on LinkedIn</span>
+                    </a>
+                </div>
+
+                <button type="button" onclick="openConversationModal()" style="border: none; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: 8px; padding: 13px 28px; border-radius: 12px; background: linear-gradient(135deg, #FF6633 0%, #E82A68 100%); color: #FFFFFF; font-size: 0.95rem; font-weight: 700; text-decoration: none; box-shadow: 0 8px 24px rgba(255, 102, 51, 0.32); transition: transform 0.2s ease, box-shadow 0.2s ease;" onmouseover="this.style.transform='translateY(-2px)'" onmouseout="this.style.transform='translateY(0)'">
+                    <span>Start a Conversation</span>
+                    <span>&rarr;</span>
+                </button>
+            </div>
+        </div>
+    </section>
+
+    <!-- Start a Conversation Modal -->
+    <style>
+        .conv-modal-overlay {
+            display: none;
+            position: fixed;
+            inset: 0;
+            background: rgba(5, 8, 16, 0.8);
+            backdrop-filter: blur(8px);
+            -webkit-backdrop-filter: blur(8px);
+            z-index: 250;
+            align-items: center;
+            justify-content: center;
+            padding: 16px;
+        }
+        .conv-modal-overlay.is-open {
+            display: flex;
+        }
+        .conv-modal-box {
+            position: relative;
+            width: 100%;
+            max-width: 640px;
+            max-height: 92vh;
+            max-height: 92dvh;
+            overflow-y: auto;
+            background: #0B1120;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 18px;
+            padding: 28px;
+            box-shadow: 0 24px 60px rgba(0, 0, 0, 0.65);
+            text-align: left;
+        }
+        .conv-close-btn {
+            position: absolute;
+            top: 16px;
+            right: 16px;
+            background: transparent;
+            border: none;
+            color: #94A3B8;
+            font-size: 1.5rem;
+            line-height: 1;
+            cursor: pointer;
+            padding: 4px 8px;
+        }
+        .conv-close-btn:hover { color: #FFFFFF; }
+        .conv-grid-2 {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 14px;
+            margin-bottom: 14px;
+        }
+        .conv-field { margin-bottom: 14px; }
+        .conv-grid-2 .conv-field { margin-bottom: 0; }
+        .conv-label {
+            display: block;
+            font-size: 0.82rem;
+            font-weight: 600;
+            color: #E2E8F0;
+            margin-bottom: 6px;
+        }
+        .conv-input, .conv-select, .conv-textarea {
+            width: 100%;
+            background: #0F172A;
+            border: 1px solid rgba(255, 255, 255, 0.12);
+            border-radius: 10px;
+            padding: 10px 13px;
+            color: #FFFFFF;
+            font-size: 0.9rem;
+            font-family: inherit;
+            outline: none;
+            transition: border-color 0.2s ease, box-shadow 0.2s ease;
+        }
+        .conv-input:focus, .conv-select:focus, .conv-textarea:focus {
+            border-color: #FF6633;
+            box-shadow: 0 0 0 2px rgba(255, 102, 51, 0.22);
+        }
+        .conv-textarea { min-height: 96px; resize: vertical; }
+        .conv-consent {
+            display: flex;
+            align-items: flex-start;
+            gap: 10px;
+            font-size: 0.82rem;
+            color: #94A3B8;
+            line-height: 1.45;
+            margin: 14px 0 18px;
+            cursor: pointer;
+        }
+        .conv-consent input {
+            margin-top: 3px;
+            accent-color: #FF6633;
+            width: 16px;
+            height: 16px;
+            flex-shrink: 0;
+        }
+        .conv-submit-btn {
+            border: none;
+            border-radius: 10px;
+            padding: 12px 24px;
+            background: linear-gradient(135deg, #FF6633 0%, #E82A68 100%);
+            color: #FFFFFF;
+            font-size: 0.92rem;
+            font-weight: 700;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            box-shadow: 0 8px 22px rgba(255, 102, 51, 0.3);
+        }
+        @media (max-width: 600px) {
+            .conv-modal-box { padding: 20px 16px; }
+            .conv-grid-2 { grid-template-columns: 1fr; }
+            .conv-submit-btn { width: 100%; justify-content: center; }
+        }
+    </style>
+    <div id="conversation-modal" class="conv-modal-overlay" role="dialog" aria-modal="true" aria-labelledby="conv-modal-title" onclick="if(event.target===this)closeConversationModal()">
+        <div class="conv-modal-box">
+            <button type="button" class="conv-close-btn" aria-label="Close modal" onclick="closeConversationModal()">&times;</button>
+            <h3 id="conv-modal-title" style="font-family:var(--font-display);font-size:1.55rem;font-weight:800;color:#FFFFFF;margin-bottom:6px;">Start a conversation</h3>
+            <p style="font-size:0.88rem;color:#94A3B8;margin-bottom:20px;">Tell us about your data, AI or cloud initiative and we'll get back within one business day.</p>
+            <form id="conversation-form" onsubmit="submitConversationForm(event)">
+                <div class="conv-grid-2">
+                    <div class="conv-field">
+                        <label class="conv-label" for="conv-name">Full name *</label>
+                        <input id="conv-name" class="conv-input" type="text" placeholder="Jane Doe" required />
+                    </div>
+                    <div class="conv-field">
+                        <label class="conv-label" for="conv-email">Work email *</label>
+                        <input id="conv-email" class="conv-input" type="email" placeholder="jane@company.com" required />
+                    </div>
+                </div>
+                <div class="conv-grid-2">
+                    <div class="conv-field">
+                        <label class="conv-label" for="conv-company">Company</label>
+                        <input id="conv-company" class="conv-input" type="text" placeholder="Acme Corp" />
+                    </div>
+                    <div class="conv-field">
+                        <label class="conv-label" for="conv-role">Role</label>
+                        <input id="conv-role" class="conv-input" type="text" placeholder="Head of Data" />
+                    </div>
+                </div>
+                <div class="conv-field">
+                    <label class="conv-label" for="conv-interest">Area of interest *</label>
+                    <select id="conv-interest" class="conv-select" required>
+                        <option value="">Pick the closest fit</option>
+                        <option value="Microsoft Fabric & Data Platform">Microsoft Fabric &amp; Data Platform</option>
+                        <option value="Azure AI & Generative AI">Azure AI &amp; Generative AI</option>
+                        <option value="Document Intelligence & Automation">Document Intelligence &amp; Automation</option>
+                        <option value="Cloud Migration & Modernization">Cloud Migration &amp; Modernization</option>
+                        <option value="Managed Services & DevOps">Managed Services &amp; DevOps</option>
+                        <option value="Other">Other</option>
+                    </select>
+                </div>
+                <div class="conv-field">
+                    <label class="conv-label" for="conv-help">How can we help?</label>
+                    <textarea id="conv-help" class="conv-textarea" placeholder="A few lines about your current stack and goals..."></textarea>
+                </div>
+                <label class="conv-consent">
+                    <input id="conv-consent" type="checkbox" required />
+                    <span>I agree to be contacted by Cloudalytix about my inquiry. We respect your privacy and never share your data.</span>
+                </label>
+                <button type="submit" class="conv-submit-btn">Send inquiry &rarr;</button>
+                <div id="conv-status" style="margin-top:12px;font-size:0.85rem;color:#34D399;display:none;"></div>
+            </form>
+        </div>
+    </div>
+    <script>
+        function openConversationModal() {
+            var m = document.getElementById('conversation-modal');
+            if (!m) return;
+            m.classList.add('is-open');
+            document.body.style.overflow = 'hidden';
+            var inp = document.getElementById('conv-name');
+            if (inp) setTimeout(function () { inp.focus(); }, 50);
+        }
+        function closeConversationModal() {
+            var m = document.getElementById('conversation-modal');
+            if (!m) return;
+            m.classList.remove('is-open');
+            document.body.style.overflow = '';
+        }
+        function submitConversationForm(e) {
+            e.preventDefault();
+            var st = document.getElementById('conv-status');
+            if (st) {
+                st.textContent = 'Thank you! Your inquiry has been received. Our team will get back within one business day.';
+                st.style.display = 'block';
+            }
+            setTimeout(function () {
+                document.getElementById('conversation-form').reset();
+                closeConversationModal();
+                if (st) st.style.display = 'none';
+            }, 1400);
+        }
+        document.addEventListener('keydown', function (e) {
+            if (e.key === 'Escape') {
+                var m = document.getElementById('conversation-modal');
+                if (m && m.classList.contains('is-open')) closeConversationModal();
+            }
+        });
+    </script>
 
     <!-- 3D Interactive Globe Script for Acceleration Banner -->
     <script>
